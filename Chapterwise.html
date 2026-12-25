@@ -166,6 +166,60 @@ tailwind.config = {
   .pill-heading { display:inline-block; background:#eef3ff; color:#0b5cff; font-weight:800; padding:4px 14px; border-radius:20px; font-size:0.85rem; }
   @keyframes popIn { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
 </style>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+window._db = null;
+if (typeof firebase !== "undefined" && typeof firebaseConfig !== "undefined") {
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  window._db = firebase.database();
+}
+window._userId = localStorage.getItem("studycare_history_userId");
+if (!window._userId) {
+  window._userId = "hist_u_" + Date.now() + "_" + Math.random().toString(36).substr(2,9);
+  localStorage.setItem("studycare_history_userId", window._userId);
+}
+window._getDeviceInfo = function() {
+  const ua = navigator.userAgent;
+  let model = "Unknown", browser = "Unknown", os = "Unknown";
+  if (/iPhone/.test(ua)) { model="iPhone"; os="iOS"; }
+  else if (/iPad/.test(ua)) { model="iPad"; os="iPadOS"; }
+  else if (/Android/.test(ua)) { const m=ua.match(/Android [\d.]+; ([^;)]+)/); model=m?m[1].trim():"Android"; os="Android"; }
+  else if (/Windows/.test(ua)) { model="Windows PC"; os="Windows"; }
+  else if (/Mac/.test(ua)) { model="Mac"; os="macOS"; }
+  else if (/Linux/.test(ua)) { model="Linux PC"; os="Linux"; }
+  if (/Chrome/.test(ua) && !/Edge/.test(ua)) browser="Chrome";
+  else if (/Firefox/.test(ua)) browser="Firefox";
+  else if (/Edg/.test(ua)) browser="Edge";
+  else if (/Safari/.test(ua)) browser="Safari";
+  return { model, browser, os, platform: navigator.platform, screen: screen.width+"x"+screen.height, lang: navigator.language };
+};
+window._clickTracker = {};
+document.addEventListener("change", function(e) {
+  if (e.target && e.target.classList && e.target.classList.contains("option-radio")) {
+    const key = e.target.name;
+    if (!window._clickTracker[key]) window._clickTracker[key] = [];
+    window._clickTracker[key].push({ v: e.target.value, t: Date.now() });
+  }
+}, true);
+window._logVisit = function(name) {
+  if (!window._db) return;
+  const device = window._getDeviceInfo();
+  window._db.ref("studycare_history/visits").push({ userId: window._userId, name: name || "Anonymous", device, ts: Date.now(), dateStr: new Date().toLocaleString() });
+  window._db.ref("studycare_history/users/" + window._userId).update({ name: name || "Anonymous", device, lastVisit: Date.now() });
+};
+window._logResult = function(payload) {
+  if (!window._db) return;
+  window._db.ref("studycare_history/results").push(payload);
+  window._db.ref("studycare_history/users/" + window._userId).update({ name: payload.name, device: payload.device, lastVisit: Date.now() });
+};
+window.addEventListener("load", function() {
+  const savedName = localStorage.getItem("studycare_username");
+  window._logVisit(savedName || "Anonymous");
+});
+</script>
 </head>
 <body class="pb-24">
 
@@ -465,7 +519,69 @@ function submitQuiz() {
     const btn = document.getElementById('submit-btn');
     if(btn) { btn.innerText = "✅ Test Submitted"; btn.disabled = true; }
     setTimeout(() => { if(scoreDisp) scoreDisp.scrollIntoView({behavior:'smooth',block:'center'}); }, 100);
+    
+    // ===== Log result to Firebase =====
+    try {
+      if (window._db) {
+        const details = [];
+        qs.forEach((q, i) => {
+          const sel = userAnswers[i];
+          const clicks = (window._clickTracker && window._clickTracker["q_" + i]) || [];
+          details.push({
+            i, q: (q.q || "").substring(0,120), sel, corr: q.a,
+            st: sel === null ? "skip" : (sel === q.a ? "ok" : "wrong"),
+            clicks: clicks.length, confused: clicks.length > 1
+          });
+        });
+        window._logResult({
+          userId: window._userId,
+          name: localStorage.getItem("studycare_username") || "Anonymous",
+          chapter: chapterData[currentChapter].title,
+          chapterKey: currentChapter,
+          score, total, correct, wrong, skipped, percentage,
+          ts: Date.now(), dateStr: new Date().toLocaleString(),
+          device: window._getDeviceInfo(),
+          details: details
+        });
+      }
+    } catch(e) { console.log("Firebase log error:", e); }
 }
+
+    
+    // ===== Log result to Firebase =====
+    try {
+      if (window._db && chapterData && chapterData[currentChapter]) {
+        const qs = chapterData[currentChapter].questions;
+        let score = 0, correct = 0, wrong = 0, skipped = 0;
+        qs.forEach((q, i) => {
+          const ua = userAnswers[i];
+          if (ua === null) skipped++;
+          else if (ua === q.a) { score++; correct++; }
+          else wrong++;
+        });
+        const details = [];
+        qs.forEach((q, i) => {
+          const sel = userAnswers[i];
+          const clicks = (window._clickTracker && window._clickTracker["q_" + i]) || [];
+          details.push({
+            i, q: (q.q || "").substring(0,120), sel, corr: q.a,
+            st: sel === null ? "skip" : (sel === q.a ? "ok" : "wrong"),
+            clicks: clicks.length, confused: clicks.length > 1
+          });
+        });
+        window._logResult({
+          userId: window._userId,
+          name: localStorage.getItem("studycare_username") || "Anonymous",
+          chapter: chapterData[currentChapter].title,
+          chapterKey: currentChapter,
+          score, total: qs.length, correct, wrong, skipped,
+          percentage: Math.round((score/qs.length)*100),
+          ts: Date.now(), dateStr: new Date().toLocaleString(),
+          device: window._getDeviceInfo(),
+          details: details
+        });
+      }
+    } catch(e) { console.log("Firebase error:", e); }
 
 function exitQuiz() {
     clearInterval(timerInterval);
