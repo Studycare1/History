@@ -3,10 +3,191 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StudyCare — Home</title>
-<link rel="stylesheet" href="style.css"/>
+<title>StudyCare — 3D Glass Home</title>
+<style>
+  :root{
+    --accent:#8b5cf6;--accent2:#06b6d4;--pink:#ec4899;
+    --glass-bg:rgba(255,255,255,0.08);
+    --glass-border:rgba(255,255,255,0.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  html,body{overflow-x:hidden}
+  body{
+    min-height:100vh;color:#f0f4ff;
+    background:radial-gradient(circle at 15% 10%,#2b1a5e 0%,transparent 50%),
+               radial-gradient(circle at 85% 20%,#083b5c 0%,transparent 45%),
+               radial-gradient(circle at 50% 100%,#3b0a45 0%,transparent 55%),
+               linear-gradient(160deg,#070b18,#0d1230 45%,#0a0a1f);
+    perspective:1400px;
+    overflow-x:hidden;
+  }
+  /* Floating blobs */
+  .blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;pointer-events:none;animation:floatBlob 14s ease-in-out infinite}
+  .blob1{width:340px;height:340px;background:linear-gradient(135deg,#8b5cf6,#ec4899);top:-80px;left:-80px}
+  .blob2{width:300px;height:300px;background:linear-gradient(135deg,#06b6d4,#3b82f6);top:40%;right:-100px;animation-delay:-4s}
+  .blob3{width:260px;height:260px;background:linear-gradient(135deg,#f97316,#ec4899);bottom:-100px;left:20%;animation-delay:-8s}
+  @keyframes floatBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-30px) scale(1.08)}}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:18px;position:relative;z-index:2}
+
+  /* Header glass */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(15,18,40,0.55);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;max-width:1200px;margin:auto}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem;color:#fff}
+  .logo .dot{
+    width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+    display:grid;place-items:center;font-size:18px;
+    box-shadow:0 8px 20px -6px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.4);
+    transform:translateZ(10px);
+  }
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav a{
+    color:#cbd5ff;padding:8px 14px;border-radius:12px;font-weight:700;font-size:.88rem;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.04);
+    backdrop-filter:blur(8px);
+    transition:.25s;
+  }
+  nav a:hover{color:#fff;border-color:rgba(139,92,246,.6);transform:translateY(-2px);box-shadow:0 8px 16px -6px rgba(139,92,246,.5)}
+  nav a.active{background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 8px 20px -6px rgba(139,92,246,.7)}
+
+  /* Hero 3D glass */
+  .hero{
+    position:relative;margin:22px 0;
+    padding:44px 30px;border-radius:28px;
+    background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(20px) saturate(160%);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    box-shadow:0 30px 70px -25px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.25);
+    transform-style:preserve-3d;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;top:-40%;right:-10%;width:420px;height:420px;
+    background:radial-gradient(circle,rgba(139,92,246,.4),transparent 70%);
+    border-radius:50%;animation:floatBlob 8s ease-in-out infinite;
+  }
+  .hero h1{
+    font-size:2.2rem;line-height:1.2;margin-bottom:12px;color:#fff;
+    text-shadow:0 6px 24px rgba(139,92,246,.5);
+    transform:translateZ(30px);
+  }
+  .hero h1 span{
+    background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 12px rgba(236,72,153,.4));
+  }
+  .hero p{color:#c7d2fe;max-width:620px;margin-bottom:22px;position:relative;transform:translateZ(20px)}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;position:relative;transform:translateZ(30px)}
+  .btn{
+    border:none;cursor:pointer;padding:13px 22px;border-radius:14px;font-weight:800;font-size:.92rem;
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+    transform-style:preserve-3d;
+  }
+  .btn.primary{
+    background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;
+    box-shadow:0 8px 0 -2px rgba(0,0,0,.35),0 16px 30px -10px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .btn.primary:hover{transform:translateY(-4px) translateZ(20px)}
+  .btn.primary:active{transform:translateY(2px)}
+  .btn.glass{
+    background:rgba(255,255,255,.08);color:#fff;
+    border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(12px);
+    box-shadow:0 8px 24px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn.glass:hover{background:rgba(139,92,246,.25);border-color:rgba(139,92,246,.6);transform:translateY(-4px)}
+
+  /* Stats strip */
+  .strip{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:22px 0;
+  }
+  .chip{
+    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(14px);
+    border-radius:16px;padding:16px;text-align:center;
+    box-shadow:0 12px 26px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .chip .num{font-size:1.5rem;font-weight:900;background:linear-gradient(180deg,#fff,#c7d2fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .chip .lbl{color:#9aa3c7;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-top:4px}
+
+  /* Feature cards 3D glass */
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{
+    position:relative;overflow:hidden;
+    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid var(--glass-border);
+    border-radius:22px;padding:22px;
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    box-shadow:0 24px 60px -25px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.25);
+    transform-style:preserve-3d;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;
+    cursor:pointer;
+  }
+  .card:hover{
+    transform:translateY(-8px) rotateX(6deg) rotateY(-6deg) translateZ(20px);
+    box-shadow:0 40px 80px -30px rgba(139,92,246,.6),inset 0 1px 0 rgba(255,255,255,.35);
+    border-color:rgba(139,92,246,.55);
+  }
+  .card::after{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,#8b5cf6,#06b6d4,#ec4899);
+    opacity:.85;
+  }
+  .card .icon{
+    width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(6,182,212,.35));
+    border:1px solid rgba(255,255,255,.2);
+    margin-bottom:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+    transform:translateZ(20px);
+  }
+  .card h3{font-size:1.05rem;color:#fff;margin-bottom:6px}
+  .card p{color:#a5b0e0;font-size:.9rem;line-height:1.5}
+
+  .pill{
+    display:inline-block;
+    background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.5);
+    color:#e0d5ff;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:800;
+    margin-bottom:10px;letter-spacing:.3px;
+  }
+
+  /* Float up animation */
+  .float-in{opacity:0;transform:translateY(24px);animation:floatIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+  .float-in:nth-child(1){animation-delay:.05s}
+  .float-in:nth-child(2){animation-delay:.15s}
+  .float-in:nth-child(3){animation-delay:.25s}
+  .float-in:nth-child(4){animation-delay:.35s}
+  .float-in:nth-child(5){animation-delay:.45s}
+  .float-in:nth-child(6){animation-delay:.55s}
+  @keyframes floatIn{to{opacity:1;transform:none}}
+
+  .footer{text-align:center;color:#7c86b8;font-size:.8rem;padding:28px 0 12px}
+
+  @media(max-width:640px){
+    .hero{padding:32px 20px}.hero h1{font-size:1.6rem}
+    .hrow{flex-direction:column;align-items:flex-start}
+    nav{width:100%;overflow-x:auto}
+  }
+</style>
 </head>
 <body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
 <header>
   <div class="hrow">
     <div class="logo"><div class="dot">📚</div>StudyCare</div>
@@ -21,22 +202,60 @@
 
 <div class="wrap">
   <div class="hero">
-    <h1>BSEB 12th <span>History</span> — Chapterwise + AI Mock Test 2027</h1>
-    <p>Har chapter, har lesson, page-by-page notes. Daily 100-question mock test (50 live, 30% AI-generated BSEB style). StudyCare AI explains every answer, tracks your mistakes, and highlights the correct working answer.</p>
+    <span class="pill">✨ BSEB 2027 · AI Powered</span>
+    <h1>BSEB 12th <span>History</span><br/>Chapterwise + AI Mock Test 2027</h1>
+    <p>Har chapter, har lesson, page-by-page notes. Daily mock test — 50 questions, 30% AI-generated BSEB 2027 pattern. StudyCare AI explains mistakes, tracks progress, and highlights the correct working answer.</p>
     <div class="cta">
       <a href="chapters.html" class="btn primary">📖 Start Chapters</a>
-      <a href="mock.html" class="btn ghost">🧠 Daily Mock Test</a>
-      <a href="chat.html" class="btn ghost">💬 Chat with Admin</a>
+      <a href="mock.html" class="btn glass">🧠 Daily Mock Test</a>
+      <a href="chat.html" class="btn glass">💬 Chat with Admin</a>
     </div>
   </div>
 
+  <div class="strip">
+    <div class="chip"><div class="num">10</div><div class="lbl">Chapters</div></div>
+    <div class="chip"><div class="num">50</div><div class="lbl">Mock Qs</div></div>
+    <div class="chip"><div class="num">30%</div><div class="lbl">AI Generated</div></div>
+    <div class="chip"><div class="num">24/7</div><div class="lbl">Chat Support</div></div>
+  </div>
+
   <div class="grid g3">
-    <div class="card"><span class="pill">Tree Structure</span><h3>Chapterwise Lessons</h3><p>Chapter → Lessons → Page-by-page notes, clean tree navigation.</p></div>
-    <div class="card"><span class="pill">AI + BSEB</span><h3>Daily Mock Test</h3><p>50 questions per test, 30% AI-generated in BSEB 2027 pattern.</p></div>
-    <div class="card"><span class="pill">StudyCare AI</span><h3>Mistake Tracking</h3><p>AI explains your mistakes, highlights working answer, tracks progress.</p></div>
-    <div class="card"><span class="pill">Chat</span><h3>WhatsApp-style Chat</h3><p>Send, delete, reply, seen, time — talk directly to Admin.</p></div>
-    <div class="card"><span class="pill">Admin Panel</span><h3>Visitor Analytics</h3><p>See every visitor's activity, marks, messages, trace in one place.</p></div>
-    <div class="card"><span class="pill">Firebase</span><h3>Cloud Sync</h3><p>Auth + Firestore for chat and progress.</p></div>
+    <div class="card float-in">
+      <div class="icon">🌳</div>
+      <span class="pill">Tree Structure</span>
+      <h3>Chapterwise Lessons</h3>
+      <p>Chapter → Lessons → Page-by-page notes, clean tree navigation.</p>
+    </div>
+    <div class="card float-in">
+      <div class="icon">🧠</div>
+      <span class="pill">AI + BSEB</span>
+      <h3>Daily Mock Test</h3>
+      <p>50 questions per test, 30% AI-generated in BSEB 2027 pattern.</p>
+    </div>
+    <div class="card float-in">
+      <div class="icon">🤖</div>
+      <span class="pill">StudyCare AI</span>
+      <h3>Mistake Tracking</h3>
+      <p>AI explains mistakes, highlights working answer, tracks progress.</p>
+    </div>
+    <div class="card float-in">
+      <div class="icon">💬</div>
+      <span class="pill">Chat</span>
+      <h3>WhatsApp-style Chat</h3>
+      <p>Send, delete, reply, seen, time — talk directly to Admin.</p>
+    </div>
+    <div class="card float-in">
+      <div class="icon">🛡</div>
+      <span class="pill">Admin Panel</span>
+      <h3>Visitor Analytics</h3>
+      <p>Every visitor's activity, marks, messages, trace in one place.</p>
+    </div>
+    <div class="card float-in">
+      <div class="icon">⚡</div>
+      <span class="pill">Firebase</span>
+      <h3>Cloud Sync</h3>
+      <p>Auth + Firestore for chat and progress. Real-time everywhere.</p>
+    </div>
   </div>
 
   <div class="footer">StudyCare © 2027 · BSEB History · Built for Students</div>
@@ -45,6 +264,19 @@
 <script type="module">
 import { logActivity } from "./firebase.js";
 logActivity("visit", { page: "home" });
+
+// 3D tilt on desktop
+document.querySelectorAll(".card").forEach(card=>{
+  card.addEventListener("mousemove", e=>{
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - .5) * 10;
+    const y = ((e.clientY - r.top) / r.height - .5) * -10;
+    card.style.transform = `translateY(-8px) rotateX(${y}deg) rotateY(${x}deg) translateZ(20px)`;
+  });
+  card.addEventListener("mouseleave", ()=>{
+    card.style.transform = "";
+  });
+});
 </script>
 </body>
 </html>

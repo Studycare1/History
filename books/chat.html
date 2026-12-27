@@ -3,10 +3,171 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StudyCare — Chat with Admin</title>
-<link rel="stylesheet" href="style.css"/>
+<title>StudyCare — 3D Glass Chat</title>
+<style>
+  :root{
+    --glass-bg:rgba(255,255,255,0.08);
+    --glass-border:rgba(255,255,255,0.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{
+    min-height:100vh;color:#f0f4ff;
+    background:radial-gradient(circle at 15% 10%,#2b1a5e 0%,transparent 50%),
+               radial-gradient(circle at 85% 20%,#083b5c 0%,transparent 45%),
+               radial-gradient(circle at 50% 100%,#3b0a45 0%,transparent 55%),
+               linear-gradient(160deg,#070b18,#0d1230 45%,#0a0a1f);
+    perspective:1400px;
+  }
+  .blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;pointer-events:none;animation:floatBlob 14s ease-in-out infinite}
+  .blob1{width:340px;height:340px;background:linear-gradient(135deg,#8b5cf6,#ec4899);top:-80px;left:-80px}
+  .blob2{width:300px;height:300px;background:linear-gradient(135deg,#06b6d4,#3b82f6);top:40%;right:-100px;animation-delay:-4s}
+  @keyframes floatBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-30px) scale(1.08)}}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:18px;position:relative;z-index:2}
+
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(15,18,40,0.55);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;max-width:1200px;margin:auto}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem;color:#fff}
+  .logo .dot{
+    width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+    display:grid;place-items:center;font-size:18px;
+    box-shadow:0 8px 20px -6px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav a{
+    color:#cbd5ff;padding:8px 14px;border-radius:12px;font-weight:700;font-size:.88rem;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.04);
+    backdrop-filter:blur(8px);
+    transition:.25s;
+  }
+  nav a:hover{color:#fff;border-color:rgba(139,92,246,.6);transform:translateY(-2px);box-shadow:0 8px 16px -6px rgba(139,92,246,.5)}
+  nav a.active{background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 8px 20px -6px rgba(139,92,246,.7)}
+
+  /* Chat glass card */
+  .chat-card{
+    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid var(--glass-border);
+    border-radius:24px;
+    backdrop-filter:blur(20px) saturate(160%);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    box-shadow:0 30px 70px -25px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.25);
+    overflow:hidden;
+    margin:20px 0;
+  }
+  .chat-head{
+    display:flex;align-items:center;gap:12px;
+    padding:16px 20px;
+    background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(6,182,212,.35));
+    border-bottom:1px solid rgba(255,255,255,.15);
+  }
+  .chat-head .avatar{
+    width:46px;height:46px;border-radius:14px;
+    background:linear-gradient(135deg,#ec4899,#8b5cf6);
+    display:grid;place-items:center;font-size:22px;
+    box-shadow:0 8px 20px -6px rgba(236,72,153,.6),inset 0 1px 0 rgba(255,255,255,.4);
+    transform:translateZ(15px);
+  }
+  .chat-head .who{flex:1}
+  .chat-head .who h2{font-size:1.05rem;color:#fff}
+  .chat-head .who .status{color:#a5f3fc;font-size:.78rem;display:flex;align-items:center;gap:6px;margin-top:3px}
+  .chat-head .who .status::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .chat-box{
+    height:480px;overflow-y:auto;
+    padding:20px;
+    display:flex;flex-direction:column;gap:12px;
+    background:rgba(7,11,24,.35);
+  }
+  .chat-box::-webkit-scrollbar{width:8px}
+  .chat-box::-webkit-scrollbar-thumb{background:rgba(139,92,246,.45);border-radius:4px}
+
+  .msg{
+    max-width:78%;padding:11px 15px;border-radius:16px;font-size:.92rem;line-height:1.4;
+    position:relative;word-wrap:break-word;
+    animation:pop .3s cubic-bezier(.2,.8,.2,1);
+    transform-style:preserve-3d;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.9) translateY(6px)}to{opacity:1;transform:none}}
+  .msg.user{
+    align-self:flex-end;
+    background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;
+    border-bottom-right-radius:6px;
+    box-shadow:0 8px 22px -8px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .msg.admin{
+    align-self:flex-start;
+    background:rgba(255,255,255,.10);color:#f0f4ff;
+    border:1px solid rgba(255,255,255,.18);
+    border-bottom-left-radius:6px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 8px 22px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .msg .meta{
+    font-size:.66rem;opacity:.75;margin-top:4px;
+    display:flex;gap:8px;justify-content:flex-end;align-items:center;
+  }
+  .msg .seen{color:#a5f3fc}
+  .msg .acts{position:absolute;top:-12px;right:6px;display:flex;gap:4px;opacity:0;transition:.2s}
+  .msg:hover .acts{opacity:1}
+  .msg .acts button{
+    background:rgba(15,18,40,.9);border:1px solid rgba(255,255,255,.25);
+    color:#cbd5ff;border-radius:8px;font-size:.68rem;padding:3px 7px;cursor:pointer;
+  }
+  .msg .acts button:hover{background:#8b5cf6;color:#fff;border-color:transparent}
+
+  .chat-input{
+    display:flex;gap:10px;padding:14px 18px;
+    background:rgba(15,18,40,.55);
+    border-top:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(14px);
+  }
+  .chat-input input{
+    flex:1;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.2);
+    color:#fff;padding:13px 16px;border-radius:14px;outline:none;font-size:.92rem;
+    transition:.2s;
+  }
+  .chat-input input:focus{border-color:#8b5cf6;background:rgba(139,92,246,.12);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+  .chat-input input::placeholder{color:#8b94c7}
+  .send-btn{
+    border:none;cursor:pointer;padding:0 20px;border-radius:14px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#8b5cf6,#ec4899);
+    box-shadow:0 8px 0 -2px rgba(0,0,0,.35),0 14px 26px -10px rgba(236,72,153,.6),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .2s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .send-btn:hover{transform:translateY(-3px)}
+  .send-btn:active{transform:translateY(2px)}
+
+  .empty{
+    text-align:center;color:#8b94c7;padding:60px 20px;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .empty .big{font-size:42px;opacity:.7}
+
+  .footer{text-align:center;color:#7c86b8;font-size:.8rem;padding:20px 0 12px}
+
+  @media(max-width:640px){
+    .hrow{flex-direction:column;align-items:flex-start}
+    nav{width:100%;overflow-x:auto}
+    .chat-box{height:420px}
+    .msg{max-width:90%}
+  }
+</style>
 </head>
 <body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
 <header>
   <div class="hrow">
     <div class="logo"><div class="dot">📚</div>StudyCare</div>
@@ -20,14 +181,19 @@
 </header>
 
 <div class="wrap">
-  <div class="card" style="margin:14px 0">
-    <h2>💬 Chat with Admin</h2>
-    <p style="color:var(--muted)">WhatsApp-style chat — send, reply, delete, seen, time. Admin replies appear here live.</p>
-  </div>
-  <div id="chatBox" class="chat-box"></div>
-  <div class="chat-input">
-    <input id="chatInput" placeholder="Type your message..."/>
-    <button class="btn primary" id="sendMsg">Send</button>
+  <div class="chat-card">
+    <div class="chat-head">
+      <div class="avatar">💬</div>
+      <div class="who">
+        <h2>Chat with Admin</h2>
+        <div class="status">Online · replies in realtime</div>
+      </div>
+    </div>
+    <div id="chatBox" class="chat-box"></div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Type your message..." autocomplete="off"/>
+      <button class="send-btn" id="sendMsg">Send ➤</button>
+    </div>
   </div>
   <div class="footer">StudyCare © 2027 · BSEB History</div>
 </div>
@@ -37,6 +203,7 @@ import { db, visitorId, logActivity, collection, addDoc, onSnapshot, query, orde
          serverTimestamp, doc, deleteDoc } from "./firebase.js";
 
 const chatBox = document.getElementById("chatBox");
+const inputEl = document.getElementById("chatInput");
 
 function renderMsg(m){
   const mine = m.from === visitorId;
@@ -48,7 +215,7 @@ function renderMsg(m){
   div.innerHTML = `
     <div>${safeText}</div>
     <div class="meta">
-      ${m.seen?'✓✓ Seen':''}
+      ${m.seen?'<span class="seen">✓✓ Seen</span>':''}
       <span>${time}</span>
     </div>
     <div class="acts">
@@ -61,6 +228,10 @@ function renderMsg(m){
 const q = query(collection(db,"chats",visitorId,"messages"), orderBy("ts","asc"));
 onSnapshot(q, snap=>{
   chatBox.innerHTML = "";
+  if(snap.empty){
+    chatBox.innerHTML = `<div class="empty"><div class="big">💬</div><p>No messages yet. Say hi to Admin!</p></div>`;
+    return;
+  }
   snap.forEach(d=>{
     const m = {id:d.id, ...d.data()};
     chatBox.appendChild(renderMsg(m));
@@ -68,25 +239,22 @@ onSnapshot(q, snap=>{
   chatBox.scrollTop = chatBox.scrollHeight;
 });
 
-document.getElementById("sendMsg").onclick = async ()=>{
-  const input = document.getElementById("chatInput");
-  const text = input.value.trim();
+async function sendMessage(){
+  const text = inputEl.value.trim();
   if(!text) return;
-  input.value = "";
+  inputEl.value = "";
   await addDoc(collection(db,"chats",visitorId,"messages"),{
     text, from:visitorId, ts: serverTimestamp(), seen:false
   });
   logActivity("chat_send", {text});
-};
+}
 
-document.getElementById("chatInput").addEventListener("keydown", e=>{
-  if(e.key === "Enter") document.getElementById("sendMsg").click();
-});
+document.getElementById("sendMsg").onclick = sendMessage;
+inputEl.addEventListener("keydown", e=>{ if(e.key === "Enter") sendMessage(); });
 
 window.replyMsg = (id)=>{
-  const input = document.getElementById("chatInput");
-  input.value = "↪ Reply: ";
-  input.focus();
+  inputEl.value = "↪ Reply: ";
+  inputEl.focus();
 };
 
 window.deleteMsg = async (id)=>{
