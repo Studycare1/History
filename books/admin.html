@@ -13,7 +13,6 @@
   }
   .admin-wrap{max-width:1000px;margin:0 auto;transform-style:preserve-3d}
 
-  /* 3D floating header */
   .hero-3d{
     background:linear-gradient(135deg,#8b5cf6,#6366f1,#06b6d4);
     color:#fff;border-radius:22px;padding:22px;margin-bottom:18px;
@@ -29,7 +28,6 @@
   .hero-3d h1{font-size:1.4rem;font-weight:900;margin-bottom:4px;position:relative}
   .hero-3d p{font-size:.85rem;opacity:.9;position:relative}
 
-  /* 3D action buttons */
   .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
   .act-btn{
     border:none;cursor:pointer;padding:14px 16px;border-radius:16px;font-weight:800;font-size:.86rem;color:#fff;
@@ -48,7 +46,6 @@
   .b-indigo{background:linear-gradient(180deg,#6366f1,#4f46e5)}
   .b-red{background:linear-gradient(180deg,#ef4444,#b91c1c)}
 
-  /* 3D stat cards */
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
   .stat{
     background:linear-gradient(145deg,#ffffff,#eef2ff);
@@ -62,13 +59,11 @@
   .stat .num{font-size:2.3rem;font-weight:900;background:linear-gradient(180deg,#6366f1,#4338ca);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
   .stat .lbl{color:#6b7280;font-size:.75rem;margin-top:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
 
-  /* Tabs 3D */
   .tabs{display:flex;background:#fff;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 -2px 10px rgba(99,102,241,.08),0 12px 24px -10px rgba(99,102,241,.25)}
   .tab{flex:1;background:transparent;border:none;padding:16px 8px;font-weight:800;font-size:.85rem;color:#6b7280;cursor:pointer;transition:.2s;border-bottom:3px solid transparent;position:relative}
   .tab:hover{color:#6366f1;background:#f8f9ff}
   .tab.active{color:#6366f1;border-bottom-color:#6366f1;background:linear-gradient(180deg,#f5f7ff,#eef1ff)}
 
-  /* Visitor list */
   .visitor-list{background:linear-gradient(180deg,#ffffff,#f8f9ff);border-radius:0 0 18px 18px;padding:10px;box-shadow:0 12px 24px -10px rgba(99,102,241,.25)}
   .vcard{border-radius:16px;padding:14px;margin-bottom:10px;background:linear-gradient(145deg,#ffffff,#f5f7ff);border:1px solid #eef1ff;transition:transform .25s,box-shadow .25s,border-color .2s;cursor:pointer;
     box-shadow:0 4px 10px -4px rgba(99,102,241,.15)}
@@ -100,8 +95,15 @@
   }
   .chat-mini:hover{transform:translateY(-2px)}
   .chat-mini:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+  .req-mini{
+    background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border:none;padding:7px 12px;border-radius:10px;
+    font-weight:800;font-size:.75rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+    box-shadow:0 4px 0 rgba(0,0,0,.22),0 6px 12px -4px rgba(185,28,28,.5);
+    transition:transform .15s;margin-top:4px;
+  }
+  .req-mini:hover{transform:translateY(-2px)}
+  .req-mini:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
 
-  /* Expand detail */
   .vdetail{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed #c7bfff;animation:slideDown .35s cubic-bezier(.2,.8,.2,1)}
   @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
   .vcard.open .vdetail{display:block}
@@ -116,7 +118,6 @@
   .detail-table td code{background:#f3f4ff;padding:2px 6px;border-radius:6px;font-size:.7rem;color:#4f46e5;word-break:break-all}
   .detail-empty{color:#9ca3af;font-size:.78rem;padding:6px 0}
 
-  /* Modal 3D */
   .modal{position:fixed;inset:0;background:rgba(15,18,32,.7);display:none;place-items:center;z-index:100;padding:14px;backdrop-filter:blur(4px)}
   .modal.open{display:grid;animation:fadeIn .25s}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -133,7 +134,6 @@
   .btn.primary:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
   .btn.ghost{background:#f3f4ff;color:#4f46e5;border:1px solid #d8dcff}
 
-  /* Chat */
   .chat-box{height:340px;overflow-y:auto;background:#f5f7ff;border:1px solid #e0e4ff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
   .msg{max-width:80%;padding:8px 12px;border-radius:12px;font-size:.88rem;line-height:1.35;animation:pop .25s}
   @keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
@@ -157,7 +157,7 @@
 
   <div class="hero-3d">
     <h1>⚡ StudyCare Admin — 3D Panel</h1>
-    <p>Multi-Subject Dashboard · Advanced Visitor Tracking · Permission Control</p>
+    <p>Multi-Subject Dashboard · Advanced Visitor Tracking · Manual Permission Control</p>
   </div>
 
   <div class="actions">
@@ -334,6 +334,7 @@ function renderVisitors(list){
             ${scorePill}
             <div class="vvisits">${visitCount} visits</div>
             <button class="chat-mini" onclick="event.stopPropagation(); openChat('${v.id}','${name.replace(/'/g,"")}')">💬 Chat</button>
+            <button class="req-mini" onclick="event.stopPropagation(); sendPermissionRequest('${v.id}')">🔐 Request</button>
           </div>
         </div>
         <div class="vdetail">
@@ -379,13 +380,12 @@ function renderTrackingBoxes(v){
   add("Battery", v.battery);
   add("Referrer", v.referrer);
   add("Joined", v.joined);
-  add("Session Time", v.sessionTime);
   if(boxes.length===0) return "";
   return `<div class="detail-title">🔎 Tracking Info</div><div class="detail-grid">${boxes.join("")}</div>`;
 }
 
 window.toggleVisitor = (id, event)=>{
-  if(event && event.target.closest(".chat-mini")) return;
+  if(event && (event.target.closest(".chat-mini") || event.target.closest(".req-mini"))) return;
   openVisitorId = (openVisitorId === id) ? null : id;
   renderTab(currentTab);
 };
@@ -474,19 +474,26 @@ window.closeChat = ()=>{
   if(m) m.remove();
 };
 
-/* ---------- Permission request (legit) ---------- */
-window.sendPermissionRequest = async ()=>{
+/* ---------- Permission request (MANUAL ONLY) ---------- */
+window.sendPermissionRequest = async (targetVisitor = null)=>{
+  const permList = ["camera", "location", "notification", "mic"];
   const type = prompt("Permission type (camera/location/notification/mic):", "camera");
-  if(!type) return;
-  const target = prompt("Send to visitor ID (leave blank for all):", "");
+  if(!type || !permList.includes(type)){ alert("Invalid permission type"); return; }
+
+  let target = targetVisitor;
+  if(!target){
+    target = prompt("Send to visitor ID (leave blank for ALL):", "");
+  }
+  if(target === null) return;
+
   await addDoc(collection(db,"announcements"),{
     type:"permission_request",
     permission: type,
     target: target || "all",
-    message: `Admin requests access to ${type}. You can approve or deny.`,
+    message: `Admin requests ${type} access. Please approve or deny.`,
     ts: serverTimestamp()
   });
-  alert("✅ Permission request sent! User will see a prompt on their next visit.");
+  alert("✅ Permission request sent to " + (target || "ALL") + "!");
 };
 
 /* ---------- Extra buttons ---------- */
