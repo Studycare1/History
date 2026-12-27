@@ -3,81 +3,140 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StudyCare — Admin Panel</title>
+<title>StudyCare — Admin Panel 3D</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-  body{background:linear-gradient(160deg,#eef1ff,#f8f9ff 40%,#e9edff);color:#1a1d3a;min-height:100vh;padding:14px}
-  .admin-wrap{max-width:960px;margin:0 auto}
+  body{
+    background:radial-gradient(circle at 20% 0%,#e0e7ff 0%,#f5f3ff 45%,#eef2ff 100%);
+    color:#1a1d3a;min-height:100vh;padding:14px;
+    perspective:1200px;
+  }
+  .admin-wrap{max-width:1000px;margin:0 auto;transform-style:preserve-3d}
 
-  /* Top action buttons */
-  .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:20px}
-  .act-btn{border:none;cursor:pointer;padding:14px 22px;border-radius:14px;font-weight:800;font-size:.95rem;color:#fff;
-    box-shadow:0 4px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.15);transition:.15s;display:inline-flex;align-items:center;gap:8px}
-  .act-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  /* 3D floating header */
+  .hero-3d{
+    background:linear-gradient(135deg,#8b5cf6,#6366f1,#06b6d4);
+    color:#fff;border-radius:22px;padding:22px;margin-bottom:18px;
+    box-shadow:0 18px 40px -12px rgba(99,102,241,.6),0 4px 0 rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.3);
+    transform:translateZ(20px);position:relative;overflow:hidden;
+  }
+  .hero-3d::before{
+    content:"";position:absolute;top:-50%;right:-10%;width:280px;height:280px;
+    background:radial-gradient(circle,rgba(255,255,255,.35),transparent 70%);
+    border-radius:50%;animation:float 6s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .hero-3d h1{font-size:1.4rem;font-weight:900;margin-bottom:4px;position:relative}
+  .hero-3d p{font-size:.85rem;opacity:.9;position:relative}
+
+  /* 3D action buttons */
+  .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .act-btn{
+    border:none;cursor:pointer;padding:14px 16px;border-radius:16px;font-weight:800;font-size:.86rem;color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transform:translateZ(0);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+    position:relative;overflow:hidden;
+    box-shadow:0 6px 0 rgba(0,0,0,.28),0 10px 20px -6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .act-btn:hover{transform:translateY(-4px) translateZ(10px);box-shadow:0 10px 0 rgba(0,0,0,.28),0 16px 30px -8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+  .act-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.28),0 4px 10px -4px rgba(0,0,0,.3)}
   .b-green{background:linear-gradient(180deg,#22c55e,#16a34a)}
   .b-purple{background:linear-gradient(180deg,#8b5cf6,#6d28d9)}
   .b-pink{background:linear-gradient(180deg,#ec4899,#be185d)}
   .b-orange{background:linear-gradient(180deg,#f97316,#ea580c)}
   .b-cyan{background:linear-gradient(180deg,#06b6d4,#0891b2)}
   .b-indigo{background:linear-gradient(180deg,#6366f1,#4f46e5)}
+  .b-red{background:linear-gradient(180deg,#ef4444,#b91c1c)}
 
-  /* Stats */
+  /* 3D stat cards */
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
-  .stat{background:#fff;border-radius:18px;padding:24px 12px;text-align:center;position:relative;
-    box-shadow:0 4px 14px rgba(108,92,231,.12);overflow:hidden}
-  .stat::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#8b5cf6,#00d2ff)}
-  .stat .num{font-size:2.2rem;font-weight:900;color:#6366f1;line-height:1}
-  .stat .lbl{color:#6b7280;font-size:.78rem;margin-top:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .stat{
+    background:linear-gradient(145deg,#ffffff,#eef2ff);
+    border-radius:20px;padding:22px 12px;text-align:center;position:relative;
+    box-shadow:0 12px 24px -8px rgba(99,102,241,.28),inset 0 1px 0 #fff,0 0 0 1px rgba(99,102,241,.08);
+    transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+    overflow:hidden;
+  }
+  .stat:hover{transform:translateY(-6px) rotateX(6deg) rotateY(-6deg);box-shadow:0 20px 40px -12px rgba(99,102,241,.4),inset 0 1px 0 #fff}
+  .stat::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#8b5cf6,#00d2ff)}
+  .stat .num{font-size:2.3rem;font-weight:900;background:linear-gradient(180deg,#6366f1,#4338ca);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+  .stat .lbl{color:#6b7280;font-size:.75rem;margin-top:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
 
-  /* Tabs */
-  .tabs{display:flex;background:#fff;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 4px 14px rgba(108,92,231,.10)}
-  .tab{flex:1;background:transparent;border:none;padding:16px 8px;font-weight:800;font-size:.85rem;color:#6b7280;cursor:pointer;transition:.2s;border-bottom:3px solid transparent}
-  .tab.active{color:#6366f1;border-bottom-color:#6366f1;background:#f5f7ff}
+  /* Tabs 3D */
+  .tabs{display:flex;background:#fff;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 -2px 10px rgba(99,102,241,.08),0 12px 24px -10px rgba(99,102,241,.25)}
+  .tab{flex:1;background:transparent;border:none;padding:16px 8px;font-weight:800;font-size:.85rem;color:#6b7280;cursor:pointer;transition:.2s;border-bottom:3px solid transparent;position:relative}
+  .tab:hover{color:#6366f1;background:#f8f9ff}
+  .tab.active{color:#6366f1;border-bottom-color:#6366f1;background:linear-gradient(180deg,#f5f7ff,#eef1ff)}
 
   /* Visitor list */
-  .visitor-list{background:#fff;border-radius:0 0 18px 18px;padding:8px;box-shadow:0 4px 14px rgba(108,92,231,.10)}
-  .vcard{border-radius:14px;padding:14px;margin-bottom:8px;background:#fafbff;border:1px solid #ecefff;transition:.2s;cursor:pointer}
-  .vcard:hover{border-color:#c7bfff;background:#f3f4ff}
-  .vcard.open{border-color:#8b5cf6;background:#f5f0ff}
+  .visitor-list{background:linear-gradient(180deg,#ffffff,#f8f9ff);border-radius:0 0 18px 18px;padding:10px;box-shadow:0 12px 24px -10px rgba(99,102,241,.25)}
+  .vcard{border-radius:16px;padding:14px;margin-bottom:10px;background:linear-gradient(145deg,#ffffff,#f5f7ff);border:1px solid #eef1ff;transition:transform .25s,box-shadow .25s,border-color .2s;cursor:pointer;
+    box-shadow:0 4px 10px -4px rgba(99,102,241,.15)}
+  .vcard:hover{transform:translateY(-3px);box-shadow:0 12px 24px -8px rgba(99,102,241,.28);border-color:#c7bfff}
+  .vcard.open{border-color:#8b5cf6;background:linear-gradient(145deg,#f5f0ff,#eef1ff);box-shadow:0 12px 30px -10px rgba(139,92,246,.4)}
   .vrow{display:flex;align-items:center;gap:14px}
-  .avatar{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:grid;place-items:center;
-    color:#fff;font-weight:900;font-size:1.4rem;flex-shrink:0;box-shadow:0 4px 10px rgba(99,102,241,.35)}
+  .avatar{
+    width:56px;height:56px;border-radius:16px;
+    background:linear-gradient(145deg,#8b5cf6,#6366f1);
+    display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.4rem;flex-shrink:0;
+    box-shadow:0 8px 18px -6px rgba(99,102,241,.6),inset 0 1px 0 rgba(255,255,255,.3);
+    transform:translateZ(0);transition:transform .25s;
+  }
+  .vcard:hover .avatar{transform:translateZ(12px) rotate(-4deg)}
   .vinfo{flex:1;min-width:0}
-  .vname{font-weight:900;font-size:1.05rem;color:#111827;margin-bottom:4px}
-  .vdevice{color:#6b7280;font-size:.78rem;margin-bottom:3px}
-  .vlast{color:#9ca3af;font-size:.74rem}
+  .vname{font-weight:900;font-size:1.05rem;color:#111827;margin-bottom:3px}
+  .vdevice{color:#6b7280;font-size:.76rem;margin-bottom:2px;word-break:break-word}
+  .vlast{color:#9ca3af;font-size:.72rem}
+  .vip{display:inline-block;background:#eef1ff;color:#4f46e5;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700;margin-top:4px}
   .vright{text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-  .score-pill{background:#d1fae5;color:#065f46;padding:5px 12px;border-radius:999px;font-weight:800;font-size:.78rem}
-  .no-tests{color:#9ca3af;font-size:.75rem}
-  .vvisits{color:#6b7280;font-size:.78rem;font-weight:600}
-  .chat-mini{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border:none;padding:7px 14px;border-radius:10px;font-weight:800;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-  .chat-mini:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+  .score-pill{background:linear-gradient(180deg,#d1fae5,#a7f3d0);color:#065f46;padding:5px 12px;border-radius:999px;font-weight:800;font-size:.76rem;box-shadow:inset 0 1px 0 #fff}
+  .no-tests{color:#9ca3af;font-size:.74rem}
+  .vvisits{color:#6b7280;font-size:.76rem;font-weight:600}
+  .chat-mini{
+    background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border:none;padding:7px 14px;border-radius:10px;
+    font-weight:800;font-size:.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    box-shadow:0 4px 0 rgba(0,0,0,.22),0 6px 12px -4px rgba(109,40,217,.5);
+    transition:transform .15s;
+  }
+  .chat-mini:hover{transform:translateY(-2px)}
+  .chat-mini:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
 
-  /* Expand details */
-  .vdetail{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed #c7bfff}
+  /* Expand detail */
+  .vdetail{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed #c7bfff;animation:slideDown .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
   .vcard.open .vdetail{display:block}
-  .detail-title{font-weight:800;font-size:.82rem;color:#6366f1;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 6px}
-  .detail-table{width:100%;border-collapse:collapse;font-size:.8rem}
-  .detail-table th,.detail-table td{padding:6px 8px;text-align:left;border-bottom:1px solid #ecefff}
-  .detail-table th{color:#6b7280;font-weight:700;font-size:.72rem;text-transform:uppercase}
-  .detail-table td code{background:#f3f4ff;padding:2px 6px;border-radius:6px;font-size:.72rem;color:#4f46e5;word-break:break-all}
-  .detail-empty{color:#9ca3af;font-size:.8rem;padding:6px 0}
+  .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+  .detail-box{background:#fff;border:1px solid #eef1ff;border-radius:12px;padding:10px 12px;box-shadow:0 4px 10px -6px rgba(99,102,241,.2)}
+  .detail-box .k{color:#6b7280;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+  .detail-box .v{color:#111827;font-weight:700;font-size:.85rem;word-break:break-all}
+  .detail-title{font-weight:800;font-size:.8rem;color:#6366f1;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
+  .detail-table{width:100%;border-collapse:collapse;font-size:.78rem}
+  .detail-table th,.detail-table td{padding:6px 8px;text-align:left;border-bottom:1px solid #eef1ff}
+  .detail-table th{color:#6b7280;font-weight:700;font-size:.7rem;text-transform:uppercase}
+  .detail-table td code{background:#f3f4ff;padding:2px 6px;border-radius:6px;font-size:.7rem;color:#4f46e5;word-break:break-all}
+  .detail-empty{color:#9ca3af;font-size:.78rem;padding:6px 0}
 
-  /* Modal */
-  .modal{position:fixed;inset:0;background:rgba(15,18,32,.65);display:none;place-items:center;z-index:100;padding:14px}
-  .modal.open{display:grid}
-  .modal .box{background:#fff;border-radius:18px;padding:20px;width:min(480px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  /* Modal 3D */
+  .modal{position:fixed;inset:0;background:rgba(15,18,32,.7);display:none;place-items:center;z-index:100;padding:14px;backdrop-filter:blur(4px)}
+  .modal.open{display:grid;animation:fadeIn .25s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal .box{
+    background:linear-gradient(145deg,#ffffff,#eef1ff);border-radius:20px;padding:22px;width:min(480px,100%);max-height:90vh;overflow-y:auto;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.2),inset 0 1px 0 #fff;
+    transform:translateZ(40px);
+  }
   .modal h3{margin-bottom:10px;color:#111827}
-  .modal input{width:100%;background:#f5f7ff;border:1px solid #d8dcff;color:#111827;padding:11px 14px;border-radius:10px;margin:8px 0;outline:none;font-size:.92rem}
+  .modal input,.modal select{width:100%;background:#f5f7ff;border:1px solid #d8dcff;color:#111827;padding:11px 14px;border-radius:10px;margin:8px 0;outline:none;font-size:.9rem}
   .modal input:focus{border-color:#8b5cf6}
-  .btn{border:none;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}
-  .btn.primary{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-  .btn.primary:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+  .btn{border:none;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:800;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+  .btn.primary{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+  .btn.primary:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
   .btn.ghost{background:#f3f4ff;color:#4f46e5;border:1px solid #d8dcff}
 
   /* Chat */
   .chat-box{height:340px;overflow-y:auto;background:#f5f7ff;border:1px solid #e0e4ff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-  .msg{max-width:80%;padding:8px 12px;border-radius:12px;font-size:.88rem;line-height:1.35}
+  .msg{max-width:80%;padding:8px 12px;border-radius:12px;font-size:.88rem;line-height:1.35;animation:pop .25s}
+  @keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
   .msg.user{align-self:flex-end;background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border-bottom-right-radius:4px}
   .msg.admin{align-self:flex-start;background:#fff;color:#111827;border:1px solid #e0e4ff;border-bottom-left-radius:4px}
   .msg .meta{font-size:.65rem;opacity:.7;margin-top:3px;display:flex;justify-content:flex-end}
@@ -85,9 +144,9 @@
   .chat-input input{flex:1;margin:0}
   .empty{color:#9ca3af;text-align:center;padding:30px;font-size:.9rem}
   @media(max-width:520px){
-    .act-btn{font-size:.82rem;padding:12px 16px}
+    .act-btn{font-size:.78rem;padding:12px 10px}
     .stat .num{font-size:1.8rem}
-    .score-pill{font-size:.7rem;padding:4px 9px}
+    .score-pill{font-size:.68rem;padding:4px 9px}
     .avatar{width:46px;height:46px;font-size:1.2rem}
   }
 </style>
@@ -96,14 +155,20 @@
 
 <div class="admin-wrap" id="adminPanel" style="display:none">
 
+  <div class="hero-3d">
+    <h1>⚡ StudyCare Admin — 3D Panel</h1>
+    <p>Multi-Subject Dashboard · Advanced Visitor Tracking · Permission Control</p>
+  </div>
+
   <div class="actions">
-    <button class="act-btn b-green" onclick="sendMockTestToAll()">📝 Send Mock Test to All</button>
+    <button class="act-btn b-green" onclick="sendMockTestToAll()">📝 Send Mock Test</button>
     <button class="act-btn b-green" onclick="showAnalytics()">📈 Analytics</button>
     <button class="act-btn b-purple" onclick="showAIInsights()">🤖 AI Insights</button>
     <button class="act-btn b-pink" onclick="showBroadcast()">📢 Broadcast</button>
     <button class="act-btn b-orange" onclick="showPopupTool()">💬 Popup</button>
     <button class="act-btn b-cyan" onclick="goMock()">📝 Mock Test</button>
     <button class="act-btn b-indigo" onclick="exportData()">💾 Export</button>
+    <button class="act-btn b-red" onclick="sendPermissionRequest()">🔐 Request Permissions</button>
   </div>
 
   <div class="stats">
@@ -154,9 +219,7 @@ window.adminLogin = ()=>{
     initListeners();
   } else { alert("Wrong passcode"); }
 };
-document.getElementById("adminPass").addEventListener("keydown", e=>{
-  if(e.key==="Enter") window.adminLogin();
-});
+document.getElementById("adminPass").addEventListener("keydown", e=>{ if(e.key==="Enter") window.adminLogin(); });
 
 function showLogin(){
   document.getElementById("adminModal").classList.add("open");
@@ -166,18 +229,15 @@ function showLogin(){
 if(isAdmin){
   document.getElementById("adminPanel").style.display = "block";
   initListeners();
-} else {
-  showLogin();
-}
+} else { showLogin(); }
 
-/* -------- Listeners -------- */
+/* ---------- Listeners ---------- */
 let started = false;
 function initListeners(){
   if(started) return; started = true;
   onSnapshot(collection(db,"visitors"), async snap=>{
     allVisitors = [];
     snap.forEach(d=> allVisitors.push({ id:d.id, ...d.data() }));
-    // Fetch activity per visitor
     allActivity = {};
     for(const v of allVisitors){
       try{
@@ -192,24 +252,23 @@ function initListeners(){
   });
 }
 
-/* -------- Stats -------- */
+/* ---------- Stats ---------- */
 function updateStats(){
-  const totalVisitors = allVisitors.length;
-  let takers = 0, tests = 0, visits = 0;
+  let takers=0, tests=0, visits=0;
   allVisitors.forEach(v=>{
     const acts = allActivity[v.id] || [];
     const testLogs = acts.filter(a=>a.type==="submit_mock");
-    if(testLogs.length > 0) takers++;
+    if(testLogs.length) takers++;
     tests += testLogs.length;
     visits += acts.filter(a=>a.type==="visit" || a.type==="view").length;
   });
-  document.getElementById("sVisitors").textContent = totalVisitors;
+  document.getElementById("sVisitors").textContent = allVisitors.length;
   document.getElementById("sTakers").textContent = takers;
   document.getElementById("sTests").textContent = tests;
   document.getElementById("sVisits").textContent = visits;
 }
 
-/* -------- Tabs -------- */
+/* ---------- Tabs ---------- */
 document.querySelectorAll(".tab").forEach(t=>{
   t.onclick = ()=>{
     document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
@@ -222,14 +281,11 @@ document.querySelectorAll(".tab").forEach(t=>{
 
 function renderTab(tab){
   if(tab==="all") renderVisitors(allVisitors);
-  else if(tab==="takers") renderVisitors(allVisitors.filter(v=>{
-    const acts = allActivity[v.id] || [];
-    return acts.some(a=>a.type==="submit_mock");
-  }));
+  else if(tab==="takers") renderVisitors(allVisitors.filter(v=>(allActivity[v.id]||[]).some(a=>a.type==="submit_mock")));
   else renderVisitLog();
 }
 
-/* -------- Helpers -------- */
+/* ---------- Helpers ---------- */
 function deviceShort(ua){
   if(!ua) return "Unknown";
   if(/Android/i.test(ua)) return "Android";
@@ -239,7 +295,7 @@ function deviceShort(ua){
   return "Device";
 }
 
-/* -------- Visitor card (with expand) -------- */
+/* ---------- Visitor card ---------- */
 function renderVisitors(list){
   const content = document.getElementById("adminContent");
   if(list.length===0){ content.innerHTML = `<div class="empty">No visitors yet</div>`; return; }
@@ -272,6 +328,7 @@ function renderVisitors(list){
             <div class="vname">${name}</div>
             <div class="vdevice">📱 ${device} · ${browser} · ${os}</div>
             <div class="vlast">Last: ${last}</div>
+            ${v.ip ? `<div class="vip">🌐 ${v.ip}</div>` : ''}
           </div>
           <div class="vright">
             ${scorePill}
@@ -280,6 +337,7 @@ function renderVisitors(list){
           </div>
         </div>
         <div class="vdetail">
+          ${renderTrackingBoxes(v)}
           <div class="detail-title">🕒 Activity Trace (${acts.length})</div>
           ${acts.length===0 ? `<div class="detail-empty">No activity yet</div>` : `
           <table class="detail-table">
@@ -288,7 +346,7 @@ function renderVisitors(list){
               ${acts.slice(-15).reverse().map(a=>{
                 const t = a.ts?.toDate ? a.ts.toDate().toLocaleString() : "—";
                 const data = JSON.stringify(a.data||{});
-                return `<tr><td>${a.type}</td><td><code>${data.length>60?data.slice(0,60)+'…':data}</code></td><td>${t}</td></tr>`;
+                return `<tr><td>${a.type}</td><td><code>${data.length>70?data.slice(0,70)+'…':data}</code></td><td>${t}</td></tr>`;
               }).join("")}
             </tbody>
           </table>`}
@@ -306,13 +364,33 @@ function renderVisitors(list){
   }).join("");
 }
 
+function renderTrackingBoxes(v){
+  const boxes = [];
+  const add = (k, val)=>{ if(val!==undefined && val!==null && val!=="") boxes.push(`<div class="detail-box"><div class="k">${k}</div><div class="v">${val}</div></div>`); };
+  add("IP Address", v.ip);
+  add("Location", v.location);
+  add("Timezone", v.timezone);
+  add("Language", v.language);
+  add("Screen", v.screen);
+  add("Platform", v.platform);
+  add("Cores", v.cores);
+  add("Memory", v.memory ? v.memory + " GB" : null);
+  add("Network", v.network);
+  add("Battery", v.battery);
+  add("Referrer", v.referrer);
+  add("Joined", v.joined);
+  add("Session Time", v.sessionTime);
+  if(boxes.length===0) return "";
+  return `<div class="detail-title">🔎 Tracking Info</div><div class="detail-grid">${boxes.join("")}</div>`;
+}
+
 window.toggleVisitor = (id, event)=>{
   if(event && event.target.closest(".chat-mini")) return;
   openVisitorId = (openVisitorId === id) ? null : id;
   renderTab(currentTab);
 };
 
-/* -------- Visit Log -------- */
+/* ---------- Visit Log ---------- */
 function renderVisitLog(){
   const content = document.getElementById("adminContent");
   const rows = [];
@@ -342,7 +420,7 @@ function renderVisitLog(){
   `).join("");
 }
 
-/* -------- Chat modal -------- */
+/* ---------- Chat modal ---------- */
 window.openChat = async (vid, name)=>{
   const modal = document.createElement("div");
   modal.className = "modal open";
@@ -396,7 +474,22 @@ window.closeChat = ()=>{
   if(m) m.remove();
 };
 
-/* -------- Extra action buttons -------- */
+/* ---------- Permission request (legit) ---------- */
+window.sendPermissionRequest = async ()=>{
+  const type = prompt("Permission type (camera/location/notification/mic):", "camera");
+  if(!type) return;
+  const target = prompt("Send to visitor ID (leave blank for all):", "");
+  await addDoc(collection(db,"announcements"),{
+    type:"permission_request",
+    permission: type,
+    target: target || "all",
+    message: `Admin requests access to ${type}. You can approve or deny.`,
+    ts: serverTimestamp()
+  });
+  alert("✅ Permission request sent! User will see a prompt on their next visit.");
+};
+
+/* ---------- Extra buttons ---------- */
 window.sendMockTestToAll = async ()=>{
   if(!confirm("Send mock test notification to all visitors?")) return;
   await addDoc(collection(db,"announcements"),{
@@ -404,16 +497,17 @@ window.sendMockTestToAll = async ()=>{
     message:"New Daily Mock Test available! Open Mock Test now.",
     ts: serverTimestamp()
   });
-  alert("✅ Mock test announcement sent to all!");
+  alert("✅ Sent!");
 };
-window.showAnalytics = ()=>{ alert("📈 Analytics: " + allVisitors.length + " visitors, " + document.getElementById("sTests").textContent + " tests taken."); };
+window.showAnalytics = ()=>{ alert("📈 Analytics: " + allVisitors.length + " visitors, " + document.getElementById("sTests").textContent + " tests."); };
 window.showAIInsights = ()=>{ alert("🤖 AI Insights: Avg score tracking, top chapters coming soon."); };
-window.showBroadcast = ()=>{ const m = prompt("Broadcast message to all:"); if(m){ addDoc(collection(db,"announcements"),{type:"broadcast", message:m, ts: serverTimestamp()}); alert("📢 Sent!"); } };
+window.showBroadcast = ()=>{ const m = prompt("Broadcast message:"); if(m){ addDoc(collection(db,"announcements"),{type:"broadcast", message:m, ts: serverTimestamp()}); alert("📢 Sent!"); } };
 window.showPopupTool = ()=>{ alert("💬 Popup tool coming soon."); };
 window.goMock = ()=>{ window.location.href = "mock.html"; };
 window.exportData = ()=>{
   const data = allVisitors.map(v=>({
-    id: v.id, name: v.name||"", lastSeen: v.lastSeen?.toDate?.()?.toISOString() || "",
+    id: v.id, name: v.name||"", ip: v.ip||"", location: v.location||"",
+    lastSeen: v.lastSeen?.toDate?.()?.toISOString() || "",
     tests: (allActivity[v.id]||[]).filter(a=>a.type==="submit_mock").length
   }));
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});

@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>StudyCare — 3D Glass Chat</title>
 <style>
-  :root{
-    --glass-bg:rgba(255,255,255,0.08);
-    --glass-border:rgba(255,255,255,0.18);
-  }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
   body{
     min-height:100vh;color:#f0f4ff;
@@ -51,10 +47,9 @@
   nav a:hover{color:#fff;border-color:rgba(139,92,246,.6);transform:translateY(-2px);box-shadow:0 8px 16px -6px rgba(139,92,246,.5)}
   nav a.active{background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 8px 20px -6px rgba(139,92,246,.7)}
 
-  /* Chat glass card */
   .chat-card{
     background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
-    border:1px solid var(--glass-border);
+    border:1px solid rgba(255,255,255,0.18);
     border-radius:24px;
     backdrop-filter:blur(20px) saturate(160%);
     -webkit-backdrop-filter:blur(20px) saturate(160%);
@@ -199,8 +194,11 @@
 </div>
 
 <script type="module">
-import { db, visitorId, logActivity, collection, addDoc, onSnapshot, query, orderBy,
+import { db, visitorId, logActivity, listenForPermissions, collection, addDoc, onSnapshot, query, orderBy,
          serverTimestamp, doc, deleteDoc } from "./firebase.js";
+
+/* Permission listener — auto active */
+listenForPermissions();
 
 const chatBox = document.getElementById("chatBox");
 const inputEl = document.getElementById("chatInput");
