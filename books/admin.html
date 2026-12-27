@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StudyCare — Admin Panel</title>
+<title>StudyCare — Admin</title>
 <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
@@ -15,7 +15,6 @@
       <a href="chapters.html">Chapters</a>
       <a href="mock.html">Daily Mock Test</a>
       <a href="chat.html">Chat with Admin</a>
-      <a href="admin.html" class="active">Admin</a>
     </nav>
   </div>
 </header>
@@ -36,12 +35,12 @@
 
 <div class="modal" id="adminModal">
   <div class="box">
-    <h3>Admin Login</h3>
-    <p style="color:var(--muted);font-size:.85rem">Enter admin passcode (default: studycare2027)</p>
-    <input id="adminPass" type="password" placeholder="Passcode"/>
+    <h3>🔐 Admin Login</h3>
+    <p style="color:var(--muted);font-size:.85rem">Enter admin passcode</p>
+    <input id="adminPass" type="password" placeholder="Passcode" autofocus/>
     <div style="display:flex;gap:8px;margin-top:8px">
       <button class="btn primary" onclick="window.adminLogin()">Login</button>
-      <button class="btn ghost" onclick="document.getElementById('adminModal').classList.remove('open')">Cancel</button>
+      <button class="btn ghost" onclick="window.location.href='index.html'">Exit</button>
     </div>
   </div>
 </div>
@@ -58,13 +57,24 @@ window.adminLogin = ()=>{
     isAdmin = true;
     sessionStorage.setItem("sc_admin","1");
     document.getElementById("adminModal").classList.remove("open");
+    document.getElementById("adminArea").style.display = "block";
     loadAdminData();
   } else { alert("Wrong passcode"); }
 };
 
-window.loadAdminData = ()=>{ if(!isAdmin){ showVisitors(); return; } showVisitors(); };
+document.getElementById("adminPass").addEventListener("keydown", e=>{
+  if(e.key === "Enter") window.adminLogin();
+});
+
+window.loadAdminData = ()=>{ if(!isAdmin){ showLogin(); return; } showVisitors(); };
+
+function showLogin(){
+  document.getElementById("adminModal").classList.add("open");
+  document.getElementById("adminArea").style.display = "none";
+}
 
 window.showVisitors = async ()=>{
+  if(!isAdmin){ showLogin(); return; }
   const area = document.getElementById("adminArea");
   area.innerHTML = `<div class="card"><p>Loading visitors...</p></div>`;
   try{
@@ -89,6 +99,7 @@ window.showVisitors = async ()=>{
 };
 
 window.viewVisitor = async (vid)=>{
+  if(!isAdmin){ showLogin(); return; }
   const area = document.getElementById("adminArea");
   area.innerHTML = `<div class="card"><p>Loading activity...</p></div>`;
   try{
@@ -116,6 +127,7 @@ window.viewVisitor = async (vid)=>{
 };
 
 window.openAdminChat = async (vid)=>{
+  if(!isAdmin){ showLogin(); return; }
   const area = document.getElementById("adminArea");
   area.innerHTML = `<div class="card"><h3>💬 Chat with ${vid}</h3>
     <div id="adminChatBox" class="chat-box" style="margin-top:12px"></div>
@@ -154,13 +166,15 @@ window.openAdminChat = async (vid)=>{
 };
 
 window.showAdminChat = ()=>{
+  if(!isAdmin){ showLogin(); return; }
   document.getElementById("adminArea").innerHTML = `<div class="card"><p>Select a visitor from Visitors tab and click "Chat".</p></div>`;
 };
 
-if(!isAdmin){
-  document.getElementById("adminModal").classList.add("open");
-} else {
+if(isAdmin){
+  document.getElementById("adminArea").style.display = "block";
   loadAdminData();
+} else {
+  showLogin();
 }
 
 logActivity("visit", { page: "admin" });
