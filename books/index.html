@@ -11,22 +11,41 @@
     --glass-border:rgba(255,255,255,0.18);
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  html{scroll-behavior:smooth}
   html,body{overflow-x:hidden}
   body{
     min-height:100vh;color:#f0f4ff;
-    background:radial-gradient(circle at 15% 10%,#2b1a5e 0%,transparent 50%),
-               radial-gradient(circle at 85% 20%,#083b5c 0%,transparent 45%),
-               radial-gradient(circle at 50% 100%,#3b0a45 0%,transparent 55%),
-               linear-gradient(160deg,#070b18,#0d1230 45%,#0a0a1f);
+    background:
+      radial-gradient(circle at 15% 10%,#2b1a5e 0%,transparent 50%),
+      radial-gradient(circle at 85% 20%,#083b5c 0%,transparent 45%),
+      radial-gradient(circle at 50% 100%,#3b0a45 0%,transparent 55%),
+      linear-gradient(160deg,#070b18,#0d1230 45%,#0a0a1f);
     perspective:1400px;
-    overflow-x:hidden;
+    position:relative;
   }
+  /* Cyber grid */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(139,92,246,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(139,92,246,.06) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 30%,#000 20%,transparent 80%);
+    -webkit-mask-image:radial-gradient(circle at 50% 30%,#000 20%,transparent 80%);
+    animation:gridMove 20s linear infinite;
+  }
+  @keyframes gridMove{0%{background-position:0 0}100%{background-position:44px 44px}}
+
   /* Floating blobs */
-  .blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;pointer-events:none;animation:floatBlob 14s ease-in-out infinite}
-  .blob1{width:340px;height:340px;background:linear-gradient(135deg,#8b5cf6,#ec4899);top:-80px;left:-80px}
-  .blob2{width:300px;height:300px;background:linear-gradient(135deg,#06b6d4,#3b82f6);top:40%;right:-100px;animation-delay:-4s}
-  .blob3{width:260px;height:260px;background:linear-gradient(135deg,#f97316,#ec4899);bottom:-100px;left:20%;animation-delay:-8s}
-  @keyframes floatBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-30px) scale(1.08)}}
+  .blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:0;pointer-events:none;animation:floatBlob 14s ease-in-out infinite}
+  .blob1{width:380px;height:380px;background:linear-gradient(135deg,#8b5cf6,#ec4899);top:-100px;left:-100px}
+  .blob2{width:340px;height:340px;background:linear-gradient(135deg,#06b6d4,#3b82f6);top:40%;right:-120px;animation-delay:-4s}
+  .blob3{width:300px;height:300px;background:linear-gradient(135deg,#f97316,#ec4899);bottom:-100px;left:20%;animation-delay:-8s}
+  @keyframes floatBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,-36px) scale(1.1)}}
+
+  /* Floating particles */
+  .particle{position:fixed;width:4px;height:4px;border-radius:50%;background:#06b6d4;opacity:.5;z-index:0;pointer-events:none;box-shadow:0 0 8px #06b6d4;animation:rise linear infinite}
+  @keyframes rise{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.6}100%{transform:translateY(-10vh) scale(1);opacity:0}}
 
   .wrap{max-width:1200px;margin:0 auto;padding:18px;position:relative;z-index:2}
 
@@ -34,92 +53,137 @@
   header{
     position:sticky;top:0;z-index:50;
     background:rgba(15,18,40,0.55);
-    backdrop-filter:blur(18px) saturate(160%);
-    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
     border-bottom:1px solid rgba(255,255,255,.12);
   }
   .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;max-width:1200px;margin:auto}
   .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem;color:#fff}
   .logo .dot{
-    width:38px;height:38px;border-radius:12px;
+    width:40px;height:40px;border-radius:13px;
     background:linear-gradient(135deg,#8b5cf6,#06b6d4);
     display:grid;place-items:center;font-size:18px;
-    box-shadow:0 8px 20px -6px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.4);
-    transform:translateZ(10px);
+    box-shadow:0 8px 20px -6px rgba(139,92,246,.8),inset 0 1px 0 rgba(255,255,255,.4);
+    animation:pulseGlow 3s ease-in-out infinite;
   }
+  @keyframes pulseGlow{0%,100%{box-shadow:0 8px 20px -6px rgba(139,92,246,.8),inset 0 1px 0 rgba(255,255,255,.4)}50%{box-shadow:0 8px 30px -4px rgba(6,182,212,1),inset 0 1px 0 rgba(255,255,255,.5)}}
   nav{display:flex;gap:6px;flex-wrap:wrap}
   nav a{
-    color:#cbd5ff;padding:8px 14px;border-radius:12px;font-weight:700;font-size:.88rem;
+    color:#cbd5ff;padding:9px 15px;border-radius:12px;font-weight:700;font-size:.88rem;
     border:1px solid rgba(255,255,255,.12);
     background:rgba(255,255,255,.04);
     backdrop-filter:blur(8px);
-    transition:.25s;
+    transition:.25s;position:relative;overflow:hidden;
   }
-  nav a:hover{color:#fff;border-color:rgba(139,92,246,.6);transform:translateY(-2px);box-shadow:0 8px 16px -6px rgba(139,92,246,.5)}
-  nav a.active{background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 8px 20px -6px rgba(139,92,246,.7)}
+  nav a::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+    opacity:0;transition:opacity .25s;z-index:-1;
+  }
+  nav a:hover{color:#fff;border-color:rgba(139,92,246,.7);transform:translateY(-2px);box-shadow:0 8px 18px -6px rgba(139,92,246,.7)}
+  nav a:hover::before{opacity:1}
+  nav a.active{background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 8px 22px -6px rgba(139,92,246,.8)}
+  .live-clock{font-size:.78rem;color:#9aa3c7;font-weight:700;margin-left:8px;padding:5px 12px;border-radius:10px;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.35)}
 
   /* Hero 3D glass */
   .hero{
     position:relative;margin:22px 0;
-    padding:44px 30px;border-radius:28px;
+    padding:48px 32px;border-radius:30px;
     background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
     border:1px solid var(--glass-border);
-    backdrop-filter:blur(20px) saturate(160%);
-    -webkit-backdrop-filter:blur(20px) saturate(160%);
-    box-shadow:0 30px 70px -25px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.25);
+    backdrop-filter:blur(22px) saturate(180%);
+    -webkit-backdrop-filter:blur(22px) saturate(180%);
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.3);
     transform-style:preserve-3d;
     overflow:hidden;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
   }
   .hero::before{
-    content:"";position:absolute;top:-40%;right:-10%;width:420px;height:420px;
-    background:radial-gradient(circle,rgba(139,92,246,.4),transparent 70%);
-    border-radius:50%;animation:floatBlob 8s ease-in-out infinite;
+    content:"";position:absolute;top:-40%;right:-10%;width:480px;height:480px;
+    background:radial-gradient(circle,rgba(139,92,246,.45),transparent 70%);
+    border-radius:50%;animation:floatBlob 9s ease-in-out infinite;
   }
-  .hero h1{
-    font-size:2.2rem;line-height:1.2;margin-bottom:12px;color:#fff;
-    text-shadow:0 6px 24px rgba(139,92,246,.5);
+  .hero::after{
+    content:"";position:absolute;bottom:-40%;left:-10%;width:400px;height:400px;
+    background:radial-gradient(circle,rgba(6,182,212,.35),transparent 70%);
+    border-radius:50%;animation:floatBlob 11s ease-in-out infinite reverse;
+  }
+  .hero > *{position:relative;transform-style:preserve-3d}
+  .hero .badge{
+    display:inline-block;padding:6px 14px;border-radius:999px;font-size:.72rem;font-weight:800;
+    background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(6,182,212,.35));
+    border:1px solid rgba(255,255,255,.25);
+    color:#fff;letter-spacing:.4px;margin-bottom:14px;
+    box-shadow:0 6px 14px -6px rgba(139,92,246,.6);
     transform:translateZ(30px);
   }
-  .hero h1 span{
-    background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 4px 12px rgba(236,72,153,.4));
+  .hero h1{
+    font-size:2.4rem;line-height:1.18;margin-bottom:14px;color:#fff;
+    text-shadow:0 6px 28px rgba(139,92,246,.6);
+    transform:translateZ(40px);
+    letter-spacing:-.5px;
   }
-  .hero p{color:#c7d2fe;max-width:620px;margin-bottom:22px;position:relative;transform:translateZ(20px)}
-  .cta{display:flex;gap:12px;flex-wrap:wrap;position:relative;transform:translateZ(30px)}
+  .hero h1 span{
+    background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899,#f59e0b,#06b6d4);
+    background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:gradientMove 5s linear infinite;
+    filter:drop-shadow(0 4px 14px rgba(236,72,153,.5));
+  }
+  @keyframes gradientMove{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+  .hero p{color:#c7d2fe;max-width:640px;margin-bottom:24px;font-size:1.02rem;line-height:1.6;transform:translateZ(25px)}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;transform:translateZ(35px)}
   .btn{
-    border:none;cursor:pointer;padding:13px 22px;border-radius:14px;font-weight:800;font-size:.92rem;
+    border:none;cursor:pointer;padding:14px 24px;border-radius:15px;font-weight:800;font-size:.94rem;
     display:inline-flex;align-items:center;gap:8px;text-decoration:none;
     transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
-    transform-style:preserve-3d;
+    transform-style:preserve-3d;position:relative;overflow:hidden;
   }
   .btn.primary{
     background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;
-    box-shadow:0 8px 0 -2px rgba(0,0,0,.35),0 16px 30px -10px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.35);
+    box-shadow:0 10px 0 -2px rgba(0,0,0,.4),0 20px 34px -12px rgba(139,92,246,.8),inset 0 1px 0 rgba(255,255,255,.4);
   }
-  .btn.primary:hover{transform:translateY(-4px) translateZ(20px)}
+  .btn.primary:hover{transform:translateY(-5px) translateZ(20px)}
   .btn.primary:active{transform:translateY(2px)}
   .btn.glass{
-    background:rgba(255,255,255,.08);color:#fff;
-    border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.10);color:#fff;
+    border:1px solid rgba(255,255,255,.25);
     backdrop-filter:blur(12px);
-    box-shadow:0 8px 24px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25);
+    box-shadow:0 10px 26px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);
   }
-  .btn.glass:hover{background:rgba(139,92,246,.25);border-color:rgba(139,92,246,.6);transform:translateY(-4px)}
+  .btn.glass:hover{background:rgba(139,92,246,.3);border-color:rgba(139,92,246,.7);transform:translateY(-5px)}
 
-  /* Stats strip */
-  .strip{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:22px 0;
-  }
+  /* Stat chips with live counters */
+  .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:24px 0}
   .chip{
-    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
     border:1px solid var(--glass-border);
-    backdrop-filter:blur(14px);
-    border-radius:16px;padding:16px;text-align:center;
-    box-shadow:0 12px 26px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.2);
+    backdrop-filter:blur(16px) saturate(160%);
+    -webkit-backdrop-filter:blur(16px) saturate(160%);
+    border-radius:18px;padding:20px 14px;text-align:center;
+    box-shadow:0 20px 40px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .3s,box-shadow .3s;
+    position:relative;overflow:hidden;
   }
-  .chip .num{font-size:1.5rem;font-weight:900;background:linear-gradient(180deg,#fff,#c7d2fe);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .chip .lbl{color:#9aa3c7;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-top:4px}
+  .chip::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#8b5cf6,#06b6d4,#ec4899)}
+  .chip:hover{transform:translateY(-6px) rotateX(4deg);box-shadow:0 30px 60px -20px rgba(139,92,246,.6)}
+  .chip .num{
+    font-size:1.8rem;font-weight:900;
+    background:linear-gradient(180deg,#fff,#c7d2fe);-webkit-background-clip:text;background-clip:text;color:transparent;
+    line-height:1;
+  }
+  .chip .lbl{color:#9aa3c7;font-size:.72rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-top:8px}
+
+  /* Section title */
+  .section-title{
+    text-align:center;margin:36px 0 18px;
+    font-size:1.5rem;font-weight:900;color:#fff;
+    text-shadow:0 4px 20px rgba(139,92,246,.5);
+  }
+  .section-title span{
+    background:linear-gradient(90deg,#06b6d4,#8b5cf6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
 
   /* Feature cards 3D glass */
   .grid{display:grid;gap:16px}
@@ -128,58 +192,149 @@
     position:relative;overflow:hidden;
     background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
     border:1px solid var(--glass-border);
-    border-radius:22px;padding:22px;
-    backdrop-filter:blur(18px) saturate(160%);
-    -webkit-backdrop-filter:blur(18px) saturate(160%);
-    box-shadow:0 24px 60px -25px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.25);
+    border-radius:24px;padding:24px;
+    backdrop-filter:blur(20px) saturate(160%);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    box-shadow:0 28px 66px -28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25);
     transform-style:preserve-3d;
-    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .3s;
     cursor:pointer;
+    opacity:0;transform:translateY(24px);
+    animation:floatIn .7s cubic-bezier(.2,.8,.2,1) forwards;
   }
+  .card:nth-child(1){animation-delay:.05s}
+  .card:nth-child(2){animation-delay:.15s}
+  .card:nth-child(3){animation-delay:.25s}
+  .card:nth-child(4){animation-delay:.35s}
+  .card:nth-child(5){animation-delay:.45s}
+  .card:nth-child(6){animation-delay:.55s}
+  @keyframes floatIn{to{opacity:1;transform:none}}
   .card:hover{
-    transform:translateY(-8px) rotateX(6deg) rotateY(-6deg) translateZ(20px);
-    box-shadow:0 40px 80px -30px rgba(139,92,246,.6),inset 0 1px 0 rgba(255,255,255,.35);
-    border-color:rgba(139,92,246,.55);
+    transform:translateY(-10px) rotateX(8deg) rotateY(-8deg) translateZ(30px);
+    box-shadow:0 50px 90px -30px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.35);
+    border-color:rgba(139,92,246,.6);
   }
   .card::after{
     content:"";position:absolute;top:0;left:0;right:0;height:3px;
     background:linear-gradient(90deg,#8b5cf6,#06b6d4,#ec4899);
-    opacity:.85;
+    opacity:.9;
   }
   .card .icon{
-    width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;
-    background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(6,182,212,.35));
-    border:1px solid rgba(255,255,255,.2);
-    margin-bottom:12px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
-    transform:translateZ(20px);
+    width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(135deg,rgba(139,92,246,.45),rgba(6,182,212,.45));
+    border:1px solid rgba(255,255,255,.25);
+    margin-bottom:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px -8px rgba(139,92,246,.6);
+    transform:translateZ(25px);
+    transition:transform .3s;
   }
-  .card h3{font-size:1.05rem;color:#fff;margin-bottom:6px}
-  .card p{color:#a5b0e0;font-size:.9rem;line-height:1.5}
+  .card:hover .icon{transform:translateZ(40px) rotate(-6deg) scale(1.1)}
+  .card h3{font-size:1.1rem;color:#fff;margin-bottom:8px;transform:translateZ(15px)}
+  .card p{color:#a5b0e0;font-size:.9rem;line-height:1.55;transform:translateZ(10px)}
 
   .pill{
     display:inline-block;
-    background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.5);
-    color:#e0d5ff;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:800;
-    margin-bottom:10px;letter-spacing:.3px;
+    background:rgba(139,92,246,.25);border:1px solid rgba(139,92,246,.55);
+    color:#e0d5ff;padding:5px 11px;border-radius:999px;font-size:.72rem;font-weight:800;
+    margin-bottom:12px;letter-spacing:.3px;
+    box-shadow:0 4px 10px -4px rgba(139,92,246,.5);
   }
 
-  /* Float up animation */
-  .float-in{opacity:0;transform:translateY(24px);animation:floatIn .7s cubic-bezier(.2,.8,.2,1) forwards}
-  .float-in:nth-child(1){animation-delay:.05s}
-  .float-in:nth-child(2){animation-delay:.15s}
-  .float-in:nth-child(3){animation-delay:.25s}
-  .float-in:nth-child(4){animation-delay:.35s}
-  .float-in:nth-child(5){animation-delay:.45s}
-  .float-in:nth-child(6){animation-delay:.55s}
-  @keyframes floatIn{to{opacity:1;transform:none}}
+  /* Quick action tiles */
+  .quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+  .qa{
+    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid var(--glass-border);
+    border-radius:18px;padding:20px 14px;text-align:center;
+    text-decoration:none;color:#fff;font-weight:800;font-size:.88rem;
+    backdrop-filter:blur(16px);
+    box-shadow:0 16px 40px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .3s,box-shadow .3s,border-color .3s;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    position:relative;overflow:hidden;
+  }
+  .qa::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(139,92,246,.4),rgba(6,182,212,.4));
+    opacity:0;transition:opacity .3s;z-index:-1;
+  }
+  .qa:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(139,92,246,.7);box-shadow:0 24px 50px -18px rgba(139,92,246,.7)}
+  .qa:hover::before{opacity:1}
+  .qa .ico{font-size:28px}
 
-  .footer{text-align:center;color:#7c86b8;font-size:.8rem;padding:28px 0 12px}
+  /* Progress section */
+  .progress-box{
+    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid var(--glass-border);
+    border-radius:22px;padding:24px;
+    backdrop-filter:blur(20px) saturate(160%);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    box-shadow:0 28px 66px -28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25);
+    margin:18px 0;
+  }
+  .progress-row{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:.88rem}
+  .progress-row b{color:#fff}
+  .progress-row span{color:#a5b0e0;font-weight:700}
+  .bar{
+    height:10px;border-radius:999px;
+    background:rgba(255,255,255,.08);
+    overflow:hidden;position:relative;
+  }
+  .bar-fill{
+    height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#8b5cf6,#06b6d4,#ec4899);
+    width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 0 12px rgba(139,92,246,.7);
+  }
+
+  /* Achievement badges */
+  .badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+  .badge-item{
+    padding:8px 14px;border-radius:999px;font-size:.78rem;font-weight:800;
+    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.2);
+    backdrop-filter:blur(10px);
+    box-shadow:0 6px 14px -6px rgba(0,0,0,.6);
+    transition:transform .25s;
+  }
+  .badge-item:hover{transform:translateY(-3px) scale(1.05);border-color:rgba(139,92,246,.7)}
+
+  /* Daily tip */
+  .tip-box{
+    background:linear-gradient(145deg,rgba(245,158,11,.2),rgba(236,72,153,.15));
+    border:1px solid rgba(245,158,11,.4);
+    border-radius:20px;padding:20px 22px;margin:18px 0;
+    backdrop-filter:blur(14px);
+    box-shadow:0 20px 40px -18px rgba(245,158,11,.35),inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .tip-box .lbl{color:#fbbf24;font-size:.72rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+  .tip-box p{color:#fff;font-size:.94rem;line-height:1.55}
+
+  /* Scroll reveal */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* Back to top */
+  .back-top{
+    position:fixed;bottom:24px;right:24px;z-index:60;
+    width:52px;height:52px;border-radius:16px;
+    background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+    border:none;color:#fff;font-size:20px;cursor:pointer;
+    box-shadow:0 12px 0 -2px rgba(0,0,0,.35),0 20px 36px -10px rgba(139,92,246,.8);
+    opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s;
+    display:grid;place-items:center;
+  }
+  .back-top.show{opacity:1;transform:translateY(0)}
+  .back-top:active{transform:translateY(3px)}
+
+  .footer{text-align:center;color:#7c86b8;font-size:.8rem;padding:36px 0 14px}
 
   @media(max-width:640px){
-    .hero{padding:32px 20px}.hero h1{font-size:1.6rem}
+    .hero{padding:34px 20px}.hero h1{font-size:1.7rem}
     .hrow{flex-direction:column;align-items:flex-start}
     nav{width:100%;overflow-x:auto}
+    .live-clock{margin-left:0;margin-top:6px}
+    .section-title{font-size:1.3rem}
   }
 </style>
 </head>
@@ -197,12 +352,13 @@
       <a href="mock.html">Daily Mock Test</a>
       <a href="chat.html">Chat with Admin</a>
     </nav>
+    <div class="live-clock" id="liveClock">🕐 --:--:--</div>
   </div>
 </header>
 
 <div class="wrap">
-  <div class="hero">
-    <span class="pill">✨ BSEB 2027 · AI Powered</span>
+  <div class="hero" id="heroCard">
+    <span class="badge">✨ BSEB 2027 · AI Powered · 3D Glass</span>
     <h1>BSEB 12th <span>History</span><br/>Chapterwise + AI Mock Test 2027</h1>
     <p>Har chapter, har lesson, page-by-page notes. Daily mock test — 50 questions, 30% AI-generated BSEB 2027 pattern. StudyCare AI explains mistakes, tracks progress, and highlights the correct working answer.</p>
     <div class="cta">
@@ -213,44 +369,89 @@
   </div>
 
   <div class="strip">
-    <div class="chip"><div class="num">10</div><div class="lbl">Chapters</div></div>
-    <div class="chip"><div class="num">50</div><div class="lbl">Mock Qs</div></div>
-    <div class="chip"><div class="num">30%</div><div class="lbl">AI Generated</div></div>
-    <div class="chip"><div class="num">24/7</div><div class="lbl">Chat Support</div></div>
+    <div class="chip"><div class="num" data-count="10">0</div><div class="lbl">Chapters</div></div>
+    <div class="chip"><div class="num" data-count="50">0</div><div class="lbl">Mock Qs</div></div>
+    <div class="chip"><div class="num" data-count="30" data-suffix="%">0</div><div class="lbl">AI Generated</div></div>
+    <div class="chip"><div class="num" data-count="24" data-suffix="/7">0</div><div class="lbl">Chat Support</div></div>
   </div>
 
+  <h2 class="section-title">⚡ <span>Quick Actions</span></h2>
+  <div class="quick-actions">
+    <a href="chapters.html" class="qa reveal">
+      <div class="ico">📖</div>
+      <span>Chapters</span>
+    </a>
+    <a href="mock.html" class="qa reveal">
+      <div class="ico">🧠</div>
+      <span>Mock Test</span>
+    </a>
+    <a href="chat.html" class="qa reveal">
+      <div class="ico">💬</div>
+      <span>Chat</span>
+    </a>
+    <a href="#" class="qa reveal" onclick="alert('Tip: Daily practice karo, 2027 me top karo! 🚀');return false;">
+      <div class="ico">💡</div>
+      <span>Daily Tip</span>
+    </a>
+  </div>
+
+  <div class="tip-box reveal">
+    <div class="lbl">💡 Daily Tip</div>
+    <p id="dailyTip">"Consistency is key — roz 10 questions solve karo, 2027 me BSEB History me top karo!"</p>
+  </div>
+
+  <h2 class="section-title">🎯 <span>Your Progress</span></h2>
+  <div class="progress-box reveal">
+    <div class="progress-row"><b>Chapters Completed</b><span id="p1">0 / 10</span></div>
+    <div class="bar"><div class="bar-fill" id="b1"></div></div>
+    <div class="progress-row"><b>Mock Tests Attempted</b><span id="p2">0</span></div>
+    <div class="bar"><div class="bar-fill" id="b2"></div></div>
+    <div class="progress-row"><b>AI Explanations Explored</b><span id="p3">0</span></div>
+    <div class="bar"><div class="bar-fill" id="b3"></div></div>
+  </div>
+
+  <h2 class="section-title">🏆 <span>Achievements</span></h2>
+  <div class="badges reveal">
+    <div class="badge-item">🌟 Beginner</div>
+    <div class="badge-item">🔥 Consistent</div>
+    <div class="badge-item">🧠 Sharp Mind</div>
+    <div class="badge-item">💯 Century</div>
+    <div class="badge-item">🚀 Fast Learner</div>
+  </div>
+
+  <h2 class="section-title">✨ <span>Why StudyCare</span></h2>
   <div class="grid g3">
-    <div class="card float-in">
+    <div class="card">
       <div class="icon">🌳</div>
       <span class="pill">Tree Structure</span>
       <h3>Chapterwise Lessons</h3>
       <p>Chapter → Lessons → Page-by-page notes, clean tree navigation.</p>
     </div>
-    <div class="card float-in">
+    <div class="card">
       <div class="icon">🧠</div>
       <span class="pill">AI + BSEB</span>
       <h3>Daily Mock Test</h3>
       <p>50 questions per test, 30% AI-generated in BSEB 2027 pattern.</p>
     </div>
-    <div class="card float-in">
+    <div class="card">
       <div class="icon">🤖</div>
       <span class="pill">StudyCare AI</span>
       <h3>Mistake Tracking</h3>
       <p>AI explains mistakes, highlights working answer, tracks progress.</p>
     </div>
-    <div class="card float-in">
+    <div class="card">
       <div class="icon">💬</div>
       <span class="pill">Chat</span>
       <h3>WhatsApp-style Chat</h3>
       <p>Send, delete, reply, seen, time — talk directly to Admin.</p>
     </div>
-    <div class="card float-in">
+    <div class="card">
       <div class="icon">🛡</div>
       <span class="pill">Admin Panel</span>
       <h3>Visitor Analytics</h3>
       <p>Every visitor's activity, marks, messages, trace in one place.</p>
     </div>
-    <div class="card float-in">
+    <div class="card">
       <div class="icon">⚡</div>
       <span class="pill">Firebase</span>
       <h3>Cloud Sync</h3>
@@ -261,22 +462,105 @@
   <div class="footer">StudyCare © 2027 · BSEB History · Built for Students</div>
 </div>
 
+<button class="back-top" id="backTop" title="Back to top">⬆</button>
+
 <script type="module">
 import { logActivity } from "./firebase.js";
 logActivity("visit", { page: "home" });
 
-// 3D tilt on desktop
-document.querySelectorAll(".card").forEach(card=>{
-  card.addEventListener("mousemove", e=>{
-    const r = card.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width - .5) * 10;
-    const y = ((e.clientY - r.top) / r.height - .5) * -10;
-    card.style.transform = `translateY(-8px) rotateX(${y}deg) rotateY(${x}deg) translateZ(20px)`;
-  });
-  card.addEventListener("mouseleave", ()=>{
-    card.style.transform = "";
-  });
+/* ---------- Live clock ---------- */
+function tick(){
+  const d = new Date();
+  const t = d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  document.getElementById("liveClock").textContent = "🕐 " + t;
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- Live counter animation ---------- */
+document.querySelectorAll(".chip .num").forEach(el=>{
+  const target = +el.dataset.count;
+  const suffix = el.dataset.suffix || "";
+  let cur = 0;
+  const step = Math.max(1, Math.round(target/40));
+  const t = setInterval(()=>{
+    cur += step;
+    if(cur >= target){ cur = target; clearInterval(t); }
+    el.textContent = cur + suffix;
+  }, 25);
 });
+
+/* ---------- Floating particles ---------- */
+for(let i=0;i<18;i++){
+  const p = document.createElement("div");
+  p.className = "particle";
+  p.style.left = Math.random()*100 + "vw";
+  p.style.animationDuration = (8 + Math.random()*10) + "s";
+  p.style.animationDelay = (-Math.random()*12) + "s";
+  p.style.background = ["#06b6d4","#8b5cf6","#ec4899","#f59e0b"][Math.floor(Math.random()*4)];
+  p.style.boxShadow = "0 0 8px " + p.style.background;
+  document.body.appendChild(p);
+}
+
+/* ---------- 3D tilt on hero + cards ---------- */
+function attachTilt(el, max = 8){
+  el.addEventListener("mousemove", e=>{
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - .5) * max;
+    const y = ((e.clientY - r.top) / r.height - .5) * -max;
+    el.style.transform = `translateY(-6px) rotateX(${y}deg) rotateY(${x}deg) translateZ(20px)`;
+  });
+  el.addEventListener("mouseleave", ()=>{ el.style.transform = ""; });
+}
+const hero = document.getElementById("heroCard");
+if(hero) attachTilt(hero, 6);
+document.querySelectorAll(".card").forEach(c=>attachTilt(c, 8));
+
+/* ---------- Scroll reveal ---------- */
+const revealEls = document.querySelectorAll(".reveal");
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+  });
+}, {threshold:.12});
+revealEls.forEach(el=>io.observe(el));
+
+/* ---------- Progress bars (demo based on localStorage) ---------- */
+const doneChapters = JSON.parse(localStorage.getItem("sc_done_chapters") || "[]");
+const mockCount = +(localStorage.getItem("sc_mock_count") || 0);
+const aiCount = +(localStorage.getItem("sc_ai_count") || 0);
+setTimeout(()=>{
+  document.getElementById("p1").textContent = doneChapters.length + " / 10";
+  document.getElementById("b1").style.width = Math.min(100, doneChapters.length*10) + "%";
+  document.getElementById("p2").textContent = mockCount;
+  document.getElementById("b2").style.width = Math.min(100, mockCount*20) + "%";
+  document.getElementById("p3").textContent = aiCount;
+  document.getElementById("b3").style.width = Math.min(100, aiCount*10) + "%";
+}, 400);
+
+/* ---------- Daily tip rotate ---------- */
+const tips = [
+  "Consistency is key — roz 10 questions solve karo, 2027 me BSEB History me top karo!",
+  "हर chapter के बाद 1 mock test दो — revision strong होगा।",
+  "AI explanations पढ़ो, mistakes से सीखो, next attempt better होगा।",
+  "Chapters को tree structure में follow करो — क्रम से पढ़ो।",
+  "Daily 45 minutes History को दो — 2027 में 90+ पक्का।"
+];
+let tipIdx = 0;
+setInterval(()=>{
+  tipIdx = (tipIdx+1) % tips.length;
+  const el = document.getElementById("dailyTip");
+  if(el){
+    el.style.opacity = 0;
+    setTimeout(()=>{ el.textContent = '"' + tips[tipIdx] + '"'; el.style.opacity = 1; }, 300);
+  }
+}, 6000);
+
+/* ---------- Back to top ---------- */
+const backTop = document.getElementById("backTop");
+window.addEventListener("scroll", ()=>{
+  backTop.classList.toggle("show", window.scrollY > 400);
+});
+backTop.onclick = ()=>window.scrollTo({top:0, behavior:"smooth"});
 </script>
 </body>
 </html>
