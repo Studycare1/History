@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyCare — Admin Panel</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo"><div class="dot">📚</div>StudyCare</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="chapters.html">Chapters</a>
+      <a href="mock.html">Daily Mock Test</a>
+      <a href="chat.html">Chat with Admin</a>
+      <a href="admin.html" class="active">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card" style="margin:14px 0">
+    <h2>🛡 Admin Panel</h2>
+    <p style="color:var(--muted)">Visitor details · activity trace · marks · messages · reply from here.</p>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="window.loadAdminData()">🔄 Refresh</button>
+      <button class="btn ghost sm" onclick="window.showAdminChat()">💬 Admin Chat</button>
+      <button class="btn ghost sm" onclick="window.showVisitors()">👥 Visitors</button>
+    </div>
+  </div>
+  <div id="adminArea"></div>
+  <div class="footer">StudyCare © 2027 · BSEB History</div>
+</div>
+
+<div class="modal" id="adminModal">
+  <div class="box">
+    <h3>Admin Login</h3>
+    <p style="color:var(--muted);font-size:.85rem">Enter admin passcode (default: studycare2027)</p>
+    <input id="adminPass" type="password" placeholder="Passcode"/>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn primary" onclick="window.adminLogin()">Login</button>
+      <button class="btn ghost" onclick="document.getElementById('adminModal').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db, visitorId, logActivity, collection, addDoc, onSnapshot, query, orderBy,
+         serverTimestamp, doc, getDocs } from "./firebase.js";
+
+const ADMIN_PASS = "studycare2027";
+let isAdmin = sessionStorage.getItem("sc_admin") === "1";
+
+window.adminLogin = ()=>{
+  if(document.getElementById("adminPass").value === ADMIN_PASS){
+    isAdmin = true;
+    sessionStorage.setItem("sc_admin","1");
+    document.getElementById("adminModal").classList.remove("open");
+    loadAdminData();
+  } else { alert("Wrong passcode"); }
+};
+
+window.loadAdminData = ()=>{ if(!isAdmin){ showVisitors(); return; } showVisitors(); };
+
+window.showVisitors = async ()=>{
+  const area = document.getElementById("adminArea");
+  area.innerHTML = `<div class="card"><p>Loading visitors...</p></div>`;
+  try{
+    const snap = await getDocs(collection(db,"visitors"));
+    if(snap.empty){ area.innerHTML = `<div class="card"><p>No visitors yet.</p></div>`; return; }
+    let rows = "";
+    snap.forEach(d=>{
+      const v = d.data();
+      const last = v.lastSeen?.toDate ? v.lastSeen.toDate().toLocaleString() : "—";
+      rows += `<tr>
+        <td>${d.id}</td>
+        <td>${v.ua ? v.ua.slice(0,40)+"..." : "—"}</td>
+        <td>${last}</td>
+        <td><button class="btn ghost sm" onclick="window.viewVisitor('${d.id}')">View</button>
+            <button class="btn primary sm" onclick="window.openAdminChat('${d.id}')">Chat</button></td>
+      </tr>`;
+    });
+    area.innerHTML = `<div class="card"><h3>👥 Visitors</h3>
+      <table class="admin-table"><thead><tr><th>Visitor ID</th><th>Device</th><th>Last Seen</th><th>Actions</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }catch(e){ area.innerHTML = `<div class="card"><p>Error: ${e.message}</p></div>`; }
+};
+
+window.viewVisitor = async (vid)=>{
+  const area = document.getElementById("adminArea");
+  area.innerHTML = `<div class="card"><p>Loading activity...</p></div>`;
+  try{
+    const actSnap = await getDocs(collection(db,"visitors",vid,"activity"));
+    const mockSnap = await getDocs(collection(db,"visitors",vid,"mockResults"));
+    let acts = "", mocks = "";
+    actSnap.forEach(d=>{
+      const a = d.data();
+      const t = a.ts?.toDate ? a.ts.toDate().toLocaleString() : "";
+      acts += `<tr><td>${a.type}</td><td><code>${JSON.stringify(a.data||{})}</code></td><td>${t}</td></tr>`;
+    });
+    mockSnap.forEach(d=>{
+      const m = d.data();
+      mocks += `<tr><td>${m.score}%</td><td>${m.correct}/${m.total}</td></tr>`;
+    });
+    area.innerHTML = `
+      <div class="card" style="margin-bottom:14px">
+        <h3>📊 Visitor: ${vid}</h3>
+        <h4 style="margin-top:12px;color:var(--accent2)">Activity Trace</h4>
+        <table class="admin-table"><thead><tr><th>Type</th><th>Data</th><th>Time</th></tr></thead><tbody>${acts||"<tr><td colspan=3>No activity</td></tr>"}</tbody></table>
+        <h4 style="margin-top:16px;color:var(--accent2)">Mock Results</h4>
+        <table class="admin-table"><thead><tr><th>Score</th><th>Correct</th></tr></thead><tbody>${mocks||"<tr><td colspan=2>No tests</td></tr>"}</tbody></table>
+      </div>`;
+  }catch(e){ area.innerHTML = `<div class="card"><p>Error: ${e.message}</p></div>`; }
+};
+
+window.openAdminChat = async (vid)=>{
+  const area = document.getElementById("adminArea");
+  area.innerHTML = `<div class="card"><h3>💬 Chat with ${vid}</h3>
+    <div id="adminChatBox" class="chat-box" style="margin-top:12px"></div>
+    <div class="chat-input">
+      <input id="adminChatInput" placeholder="Reply as Admin..."/>
+      <button class="btn primary" id="adminSendBtn">Send</button>
+    </div></div>`;
+  const q = query(collection(db,"chats",vid,"messages"), orderBy("ts","asc"));
+  onSnapshot(q, snap=>{
+    const box = document.getElementById("adminChatBox");
+    if(!box) return;
+    box.innerHTML = "";
+    snap.forEach(d=>{
+      const m = {id:d.id, ...d.data()};
+      const mine = m.from === "admin";
+      const div = document.createElement("div");
+      div.className = "msg " + (mine?"user":"admin");
+      const time = m.ts?.toDate ? m.ts.toDate().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
+      const safeText = (m.text||"").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      div.innerHTML = `<div>${safeText}</div><div class="meta"><span>${time}</span></div>`;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+  const sendBtn = document.getElementById("adminSendBtn");
+  const input = document.getElementById("adminChatInput");
+  sendBtn.onclick = async ()=>{
+    const text = input.value.trim();
+    if(!text) return;
+    input.value = "";
+    await addDoc(collection(db,"chats",vid,"messages"),{
+      text, from:"admin", ts: serverTimestamp(), seen:true
+    });
+  };
+  input.addEventListener("keydown", e=>{ if(e.key === "Enter") sendBtn.click(); });
+};
+
+window.showAdminChat = ()=>{
+  document.getElementById("adminArea").innerHTML = `<div class="card"><p>Select a visitor from Visitors tab and click "Chat".</p></div>`;
+};
+
+if(!isAdmin){
+  document.getElementById("adminModal").classList.add("open");
+} else {
+  loadAdminData();
+}
+
+logActivity("visit", { page: "admin" });
+</script>
+</body>
+</html>

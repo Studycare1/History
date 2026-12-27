@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyCare — Home</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo"><div class="dot">📚</div>StudyCare</div>
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="chapters.html">Chapters</a>
+      <a href="mock.html">Daily Mock Test</a>
+      <a href="chat.html">Chat with Admin</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>BSEB 12th <span>History</span> — Chapterwise + AI Mock Test 2027</h1>
+    <p>Har chapter, har lesson, page-by-page notes. Daily 100-question mock test (50 live, 30% AI-generated BSEB style). StudyCare AI explains every answer, tracks your mistakes, and highlights the correct working answer.</p>
+    <div class="cta">
+      <a href="chapters.html" class="btn primary">📖 Start Chapters</a>
+      <a href="mock.html" class="btn ghost">🧠 Daily Mock Test</a>
+      <a href="chat.html" class="btn ghost">💬 Chat with Admin</a>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><span class="pill">Tree Structure</span><h3>Chapterwise Lessons</h3><p>Chapter → Lessons → Page-by-page notes, clean tree navigation.</p></div>
+    <div class="card"><span class="pill">AI + BSEB</span><h3>Daily Mock Test</h3><p>50 questions per test, 30% AI-generated in BSEB 2027 pattern.</p></div>
+    <div class="card"><span class="pill">StudyCare AI</span><h3>Mistake Tracking</h3><p>AI explains your mistakes, highlights working answer, tracks progress.</p></div>
+    <div class="card"><span class="pill">Chat</span><h3>WhatsApp-style Chat</h3><p>Send, delete, reply, seen, time — talk directly to Admin.</p></div>
+    <div class="card"><span class="pill">Admin Panel</span><h3>Visitor Analytics</h3><p>See every visitor's activity, marks, messages, trace in one place.</p></div>
+    <div class="card"><span class="pill">Firebase</span><h3>Cloud Sync</h3><p>Auth + Firestore for chat and progress.</p></div>
+  </div>
+
+  <div class="footer">StudyCare © 2027 · BSEB History · Built for Students</div>
+</div>
+
+<script type="module">
+import { logActivity } from "./firebase.js";
+logActivity("visit", { page: "home" });
+</script>
+</body>
+</html>

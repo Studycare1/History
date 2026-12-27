@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyCare — Chapters</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo"><div class="dot">📚</div>StudyCare</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="chapters.html" class="active">Chapters</a>
+      <a href="mock.html">Daily Mock Test</a>
+      <a href="chat.html">Chat with Admin</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <h2 style="margin:14px 0 4px">📖 Chapterwise History — BSEB 12th</h2>
+  <p style="color:var(--muted);margin-bottom:14px">Click a chapter to expand lessons. Each lesson opens a page-by-page study view.</p>
+  <div id="tree" class="tree"></div>
+  <div id="lessonPage" class="lesson-page hidden"></div>
+  <div class="footer">StudyCare © 2027 · BSEB History</div>
+</div>
+
+<script type="module">
+import { CHAPTERS } from "./data.js";
+import { logActivity } from "./firebase.js";
+
+const treeEl = document.getElementById("tree");
+let currentLesson = null, currentPage = 0;
+
+CHAPTERS.forEach(ch=>{
+  const chap = document.createElement("div");
+  chap.className = "chap";
+  chap.innerHTML = `
+    <div class="chap-head"><b>${ch.title}</b><span class="pill">${ch.lessons.length} lessons</span></div>
+    <div class="lessons"></div>`;
+  const lessonsEl = chap.querySelector(".lessons");
+  ch.lessons.forEach(l=>{
+    const lEl = document.createElement("div");
+    lEl.className = "lesson";
+    lEl.innerHTML = `<span>${l.title}</span><span class="pill">${l.pages.length} pages</span>`;
+    lEl.onclick = ()=>openLesson(ch, l);
+    lessonsEl.appendChild(lEl);
+  });
+  chap.querySelector(".chap-head").onclick = ()=>lessonsEl.classList.toggle("open");
+  treeEl.appendChild(chap);
+});
+
+function openLesson(ch, l){
+  currentLesson = {ch, l}; currentPage = 0;
+  renderLessonPage();
+  logActivity("open_lesson", {chapter:ch.id, lesson:l.id});
+  document.getElementById("lessonPage").scrollIntoView({behavior:"smooth"});
+}
+
+function renderLessonPage(){
+  const el = document.getElementById("lessonPage");
+  if(!currentLesson){ el.classList.add("hidden"); return; }
+  const {ch, l} = currentLesson;
+  const p = l.pages[currentPage];
+  el.classList.remove("hidden");
+  el.innerHTML = `
+    <div class="pill">${ch.title}</div>
+    <h2>${l.title}</h2>
+    <h3 style="margin-top:14px;color:var(--accent2)">${p.t}</h3>
+    <p style="margin-top:8px;line-height:1.7;color:#d5daf5">${p.c}</p>
+    <div class="page-nav">
+      <button class="btn ghost sm" ${currentPage===0?"disabled":""} id="prevBtn">← Previous</button>
+      <span class="pill">Page ${currentPage+1} / ${l.pages.length}</span>
+      <button class="btn primary sm" ${currentPage===l.pages.length-1?"disabled":""} id="nextBtn">Next →</button>
+    </div>`;
+  document.getElementById("prevBtn").onclick = ()=>{ if(currentPage>0){currentPage--;renderLessonPage();} };
+  document.getElementById("nextBtn").onclick = ()=>{ if(currentPage<l.pages.length-1){currentPage++;renderLessonPage();} };
+}
+
+logActivity("visit", { page: "chapters" });
+</script>
+</body>
+</html>

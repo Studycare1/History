@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyCare — Chat with Admin</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo"><div class="dot">📚</div>StudyCare</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="chapters.html">Chapters</a>
+      <a href="mock.html">Daily Mock Test</a>
+      <a href="chat.html" class="active">Chat with Admin</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card" style="margin:14px 0">
+    <h2>💬 Chat with Admin</h2>
+    <p style="color:var(--muted)">WhatsApp-style chat — send, reply, delete, seen, time. Admin replies appear here live.</p>
+  </div>
+  <div id="chatBox" class="chat-box"></div>
+  <div class="chat-input">
+    <input id="chatInput" placeholder="Type your message..."/>
+    <button class="btn primary" id="sendMsg">Send</button>
+  </div>
+  <div class="footer">StudyCare © 2027 · BSEB History</div>
+</div>
+
+<script type="module">
+import { db, visitorId, logActivity, collection, addDoc, onSnapshot, query, orderBy,
+         serverTimestamp, doc, deleteDoc } from "./firebase.js";
+
+const chatBox = document.getElementById("chatBox");
+
+function renderMsg(m){
+  const mine = m.from === visitorId;
+  const div = document.createElement("div");
+  div.className = "msg " + (mine?"user":"admin");
+  div.dataset.id = m.id;
+  const time = m.ts && m.ts.toDate ? m.ts.toDate().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
+  const safeText = (m.text||"").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  div.innerHTML = `
+    <div>${safeText}</div>
+    <div class="meta">
+      ${m.seen?'✓✓ Seen':''}
+      <span>${time}</span>
+    </div>
+    <div class="acts">
+      <button onclick="window.replyMsg('${m.id}')">↩</button>
+      <button onclick="window.deleteMsg('${m.id}')">🗑</button>
+    </div>`;
+  return div;
+}
+
+const q = query(collection(db,"chats",visitorId,"messages"), orderBy("ts","asc"));
+onSnapshot(q, snap=>{
+  chatBox.innerHTML = "";
+  snap.forEach(d=>{
+    const m = {id:d.id, ...d.data()};
+    chatBox.appendChild(renderMsg(m));
+  });
+  chatBox.scrollTop = chatBox.scrollHeight;
+});
+
+document.getElementById("sendMsg").onclick = async ()=>{
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = "";
+  await addDoc(collection(db,"chats",visitorId,"messages"),{
+    text, from:visitorId, ts: serverTimestamp(), seen:false
+  });
+  logActivity("chat_send", {text});
+};
+
+document.getElementById("chatInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter") document.getElementById("sendMsg").click();
+});
+
+window.replyMsg = (id)=>{
+  const input = document.getElementById("chatInput");
+  input.value = "↪ Reply: ";
+  input.focus();
+};
+
+window.deleteMsg = async (id)=>{
+  if(!confirm("Delete this message?")) return;
+  await deleteDoc(doc(db,"chats",visitorId,"messages",id));
+};
+
+logActivity("visit", { page: "chat" });
+</script>
+</body>
+</html>

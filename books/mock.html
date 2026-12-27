@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyCare — Daily Mock Test</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo"><div class="dot">📚</div>StudyCare</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="chapters.html">Chapters</a>
+      <a href="mock.html" class="active">Daily Mock Test</a>
+      <a href="chat.html">Chat with Admin</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card" style="margin:14px 0">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+      <div>
+        <h2>🧠 Daily Mock Test (BSEB 2027 Pattern)</h2>
+        <p style="color:var(--muted)">50 questions · 30% AI-generated · 45 minutes · red/green submit</p>
+      </div>
+      <div>
+        <span class="pill">⏱ <span id="timer" class="timer">45:00</span></span>
+        <button class="btn primary sm" id="startMock">Start Test</button>
+      </div>
+    </div>
+  </div>
+  <div id="mockArea"></div>
+  <div id="aiExplanation"></div>
+  <div class="footer">StudyCare © 2027 · BSEB History</div>
+</div>
+
+<script type="module">
+import { BASE_QUESTIONS, AI_TEMPLATES, TOPICS } from "./data.js";
+import { db, visitorId, logActivity, collection, doc, setDoc, serverTimestamp } from "./firebase.js";
+
+function generateAIQuestions(count){
+  const out = [];
+  for(let i=0;i<count;i++){
+    const t = AI_TEMPLATES[i % AI_TEMPLATES.length];
+    const topic = TOPICS[i % TOPICS.length];
+    out.push({
+      q: t.q.replaceAll("{topic}", topic),
+      o: t.o.map(x=>x.replaceAll("{topic}", topic)),
+      a: t.a,
+      ai: true
+    });
+  }
+  return out;
+}
+
+let mockQuestions = [], mockAnswers = [], mockTimer = null, mockSeconds = 45*60, mockActive = false;
+
+document.getElementById("startMock").onclick = startMock;
+
+function startMock(){
+  const base = [...BASE_QUESTIONS].sort(()=>Math.random()-0.5).slice(0,35);
+  const ai = generateAIQuestions(15);
+  mockQuestions = [...base, ...ai].sort(()=>Math.random()-0.5);
+  mockAnswers = new Array(mockQuestions.length).fill(-1);
+  mockSeconds = 45*60;
+  mockActive = true;
+  renderMock();
+  logActivity("start_mock", {count:mockQuestions.length});
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(mockTimer);
+  mockTimer = setInterval(()=>{
+    mockSeconds--;
+    const m = String(Math.floor(mockSeconds/60)).padStart(2,"0");
+    const s = String(mockSeconds%60).padStart(2,"0");
+    document.getElementById("timer").textContent = `${m}:${s}`;
+    if(mockSeconds<=0){ clearInterval(mockTimer); submitMock(); }
+  },1000);
+}
+
+function renderMock(){
+  const area = document.getElementById("mockArea");
+  area.innerHTML = mockQuestions.map((q,i)=>`
+    <div class="q-box" id="q-${i}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <b>Q${i+1}. ${q.q}</b>
+        ${q.ai ? '<span class="pill" style="background:rgba(0,210,255,.15);color:#7de3ff">AI</span>' : ''}
+      </div>
+      ${q.o.map((o,j)=>`<div class="opt" data-q="${i}" data-o="${j}" onclick="window.pick(${i},${j})">${String.fromCharCode(65+j)}. ${o}</div>`).join("")}
+    </div>`).join("") + `
+    <div style="display:flex;gap:10px;justify-content:center;margin:18px 0">
+      <button class="btn green" onclick="window.submitMock()">✅ Submit Test</button>
+      <button class="btn red" onclick="window.cancelMock()">❌ Cancel</button>
+    </div>`;
+  document.getElementById("aiExplanation").innerHTML = "";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+window.pick = (qi, oi)=>{
+  if(!mockActive) return;
+  mockAnswers[qi] = oi;
+  document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(el=>el.classList.remove("sel"));
+  document.querySelector(`.opt[data-q="${qi}"][data-o="${oi}"]`).classList.add("sel");
+};
+
+window.cancelMock = ()=>{
+  clearInterval(mockTimer); mockActive=false;
+  document.getElementById("mockArea").innerHTML = "";
+  document.getElementById("timer").textContent = "45:00";
+};
+
+window.submitMock = ()=>{
+  if(!mockActive) return;
+  clearInterval(mockTimer); mockActive=false;
+  let correct = 0;
+  const explanations = [];
+  mockQuestions.forEach((q,i)=>{
+    const ans = mockAnswers[i];
+    document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(el=>{
+      el.classList.remove("sel");
+      const oi = +el.dataset.o;
+      if(oi===q.a) el.classList.add("correct");
+      if(oi===ans && ans!==q.a) el.classList.add("wrong");
+    });
+    if(ans===q.a) correct++;
+    else explanations.push({i, q, ans});
+  });
+  const score = Math.round((correct/mockQuestions.length)*100);
+  document.getElementById("mockArea").insertAdjacentHTML("afterbegin",
+    `<div class="card" style="margin-bottom:14px">
+      <h2>🎯 Result: ${correct} / ${mockQuestions.length} (${score}%)</h2>
+      <p style="color:var(--muted)">${score>=60?'Great! Keep going.':'StudyCare AI has analysed your mistakes below.'}</p>
+    </div>`);
+  renderAIExplanation(explanations);
+  logActivity("submit_mock", {score, correct, total:mockQuestions.length});
+  saveMockResult(score, correct, mockQuestions.length);
+};
+
+function renderAIExplanation(mistakes){
+  const el = document.getElementById("aiExplanation");
+  if(mistakes.length===0){
+    el.innerHTML = `<div class="card"><h3>🤖 StudyCare AI</h3><p>Perfect! Aapne sabhi questions sahi kiye. 🎉</p></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="card">
+      <h3>🤖 StudyCare AI — Mistake Analysis</h3>
+      <p style="color:var(--muted);margin-bottom:12px">Aapne ${mistakes.length} questions galat kiye. AI unhe samajh raha hai:</p>
+      ${mistakes.slice(0,10).map(m=>`
+        <div class="q-box">
+          <b>Q${m.i+1}. ${m.q.q}</b>
+          <div class="opt correct">✅ सही उत्तर: ${String.fromCharCode(65+m.q.a)}. ${m.q.o[m.q.a]}</div>
+          ${m.ans>=0?`<div class="opt wrong">❌ आपका उत्तर: ${String.fromCharCode(65+m.ans)}. ${m.q.o[m.ans]}</div>`:`<div class="opt wrong">⏳ उत्तर नहीं दिया</div>`}
+          <p style="margin-top:8px;color:#7de3ff;font-size:.88rem">🤖 AI: सही उत्तर "${m.q.o[m.q.a]}" है क्योंकि यह BSEB 12th History syllabus के अनुसार प्रमुख ऐतिहासिक तथ्य है।</p>
+        </div>`).join("")}
+    </div>`;
+}
+
+async function saveMockResult(score, correct, total){
+  try{
+    await setDoc(doc(db,"visitors",visitorId,"mockResults", new Date().toISOString()),{
+      score, correct, total, ts: serverTimestamp()
+    });
+  }catch(e){ console.warn(e.message); }
+}
+
+logActivity("visit", { page: "mock" });
+</script>
+</body>
+</html>
