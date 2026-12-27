@@ -3,158 +3,308 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StudyCare — Admin</title>
+<title>StudyCare — Admin Panel</title>
 <link rel="stylesheet" href="style.css"/>
+<style>
+  body{background:#0b1020;color:#e9edff}
+  .admin-wrap{max-width:1000px;margin:0 auto;padding:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;margin-bottom:4px}
+  .brand .zap{color:#fbbf24}
+  .brand span{background:linear-gradient(90deg,#fbbf24,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{color:#7c86b8;font-size:.85rem;margin-bottom:14px;letter-spacing:.5px}
+  .send-btn{background:linear-gradient(135deg,#f97316,#fbbf24);color:#1a1200;border:none;padding:12px 18px;border-radius:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;box-shadow:0 8px 20px rgba(249,115,22,.35)}
+  .send-btn:hover{transform:translateY(-2px)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:#111735;border:1px solid #1e2a5a;border-radius:14px;padding:16px;text-align:center}
+  .stat .num{font-size:1.8rem;font-weight:900;color:#fff;line-height:1}
+  .stat .lbl{color:#7c86b8;font-size:.78rem;margin-top:6px;letter-spacing:.3px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{background:#111735;border:1px solid #1e2a5a;color:#9aa3c7;padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:.88rem}
+  .tab.active{background:linear-gradient(135deg,#6c5ce7,#00d2ff);color:#fff;border-color:transparent}
+  .visitor-card{background:#111735;border:1px solid #1e2a5a;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;transition:.2s}
+  .visitor-card:hover{border-color:#6c5ce7}
+  .avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#6c5ce7,#00d2ff);display:grid;place-items:center;font-weight:900;font-size:1.1rem;color:#fff;flex-shrink:0}
+  .vinfo{flex:1;min-width:0}
+  .vname{font-weight:800;font-size:1rem;color:#fff;margin-bottom:3px}
+  .vdevice{color:#7c86b8;font-size:.78rem;margin-bottom:3px}
+  .vlast{color:#6b74a0;font-size:.75rem;margin-bottom:4px}
+  .vstats{color:#9aa3c7;font-size:.78rem}
+  .vstats b{color:#22c55e}
+  .vchat{background:#1e2a5a;border:1px solid #2a3a7a;color:#9aa3c7;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:.82rem;flex-shrink:0;display:inline-flex;align-items:center;gap:6px}
+  .vchat:hover{background:#6c5ce7;color:#fff;border-color:transparent}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:100}
+  .modal.open{display:grid}
+  .modal .box{background:#111735;border:1px solid #1e2a5a;border-radius:16px;padding:22px;width:min(440px,92vw)}
+  .modal h3{margin-bottom:8px}
+  .modal input{width:100%;background:#0b1020;border:1px solid #1e2a5a;color:#fff;padding:10px 12px;border-radius:10px;margin:8px 0;outline:none}
+  .modal input:focus{border-color:#6c5ce7}
+  .btn{border:none;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:700;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+  .btn.primary{background:linear-gradient(135deg,#6c5ce7,#00d2ff);color:#fff}
+  .btn.ghost{background:#1b1f38;color:#e9edff;border:1px solid #2a2f55}
+  .chat-box{height:380px;overflow-y:auto;background:#0b1020;border:1px solid #1e2a5a;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:75%;padding:9px 13px;border-radius:12px;font-size:.92rem;line-height:1.35}
+  .msg.user{align-self:flex-end;background:linear-gradient(135deg,#6c5ce7,#00d2ff);color:#fff;border-bottom-right-radius:4px}
+  .msg.admin{align-self:flex-start;background:#1e2240;border:1px solid #2a2f55;border-bottom-left-radius:4px}
+  .msg .meta{font-size:.68rem;color:rgba(255,255,255,.7);margin-top:4px;display:flex;gap:8px;justify-content:flex-end}
+  .chat-input{display:flex;gap:8px;margin-top:10px}
+  .chat-input input{flex:1;background:#0b1020;border:1px solid #1e2a5a;color:#fff;padding:11px 14px;border-radius:10px;outline:none}
+  .chat-input input:focus{border-color:#6c5ce7}
+  .empty{color:#7c86b8;text-align:center;padding:30px;font-size:.9rem}
+  .back-btn{background:#1b1f38;border:1px solid #2a2f55;color:#9aa3c7;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:.82rem;text-decoration:none;display:inline-block;margin-bottom:14px}
+  .back-btn:hover{color:#fff;border-color:#6c5ce7}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.visitor-card{flex-wrap:wrap}.vchat{width:100%;justify-content:center}}
+</style>
 </head>
 <body>
-<header>
-  <div class="hrow">
-    <div class="logo"><div class="dot">📚</div>StudyCare</div>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="chapters.html">Chapters</a>
-      <a href="mock.html">Daily Mock Test</a>
-      <a href="chat.html">Chat with Admin</a>
-    </nav>
-  </div>
-</header>
 
-<div class="wrap">
-  <div class="card" style="margin:14px 0">
-    <h2>🛡 Admin Panel</h2>
-    <p style="color:var(--muted)">Visitor details · activity trace · marks · messages · reply from here.</p>
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn ghost sm" onclick="window.loadAdminData()">🔄 Refresh</button>
-      <button class="btn ghost sm" onclick="window.showAdminChat()">💬 Admin Chat</button>
-      <button class="btn ghost sm" onclick="window.showVisitors()">👥 Visitors</button>
-    </div>
+<div class="admin-wrap" id="adminPanel" style="display:none">
+  <a href="index.html" class="back-btn">← Back to Home</a>
+
+  <div class="brand"><span class="zap">⚡</span><span>Studycare</span></div>
+  <div class="subtitle">Admin Panel · Multi-Subject Dashboard</div>
+
+  <button class="send-btn" onclick="sendMockTestToAll()">📝 Send Mock Test to All</button>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="sVisitors">0</div><div class="lbl">Total Visitors</div></div>
+    <div class="stat"><div class="num" id="sTakers">0</div><div class="lbl">Test Takers</div></div>
+    <div class="stat"><div class="num" id="sTests">0</div><div class="lbl">Tests Taken</div></div>
+    <div class="stat"><div class="num" id="sVisits">0</div><div class="lbl">Total Visits</div></div>
   </div>
-  <div id="adminArea"></div>
-  <div class="footer">StudyCare © 2027 · BSEB History</div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="all">👥 All Visitors</button>
+    <button class="tab" data-tab="takers">✍️ Test Takers</button>
+    <button class="tab" data-tab="visits">📋 Visit Log</button>
+  </div>
+
+  <div id="adminContent"></div>
 </div>
 
 <div class="modal" id="adminModal">
   <div class="box">
     <h3>🔐 Admin Login</h3>
-    <p style="color:var(--muted);font-size:.85rem">Enter admin passcode</p>
+    <p style="color:#7c86b8;font-size:.85rem;margin-bottom:8px">Enter admin passcode</p>
     <input id="adminPass" type="password" placeholder="Passcode" autofocus/>
     <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="btn primary" onclick="window.adminLogin()">Login</button>
-      <button class="btn ghost" onclick="window.location.href='index.html'">Exit</button>
+      <button class="btn primary" onclick="adminLogin()">Login</button>
+      <a href="index.html" class="btn ghost">Exit</a>
     </div>
   </div>
 </div>
 
 <script type="module">
-import { db, visitorId, logActivity, collection, addDoc, onSnapshot, query, orderBy,
-         serverTimestamp, doc, getDocs } from "./firebase.js";
+import { db, collection, onSnapshot, getDocs, addDoc, serverTimestamp, query, orderBy, doc, setDoc }
+  from "./firebase.js";
 
 const ADMIN_PASS = "studycare2027";
 let isAdmin = sessionStorage.getItem("sc_admin") === "1";
+let allVisitors = [];
+let allActivity = {};
 
 window.adminLogin = ()=>{
   if(document.getElementById("adminPass").value === ADMIN_PASS){
     isAdmin = true;
     sessionStorage.setItem("sc_admin","1");
     document.getElementById("adminModal").classList.remove("open");
-    document.getElementById("adminArea").style.display = "block";
+    document.getElementById("adminPanel").style.display = "block";
     loadAdminData();
   } else { alert("Wrong passcode"); }
 };
-
 document.getElementById("adminPass").addEventListener("keydown", e=>{
-  if(e.key === "Enter") window.adminLogin();
+  if(e.key==="Enter") window.adminLogin();
 });
-
-window.loadAdminData = ()=>{ if(!isAdmin){ showLogin(); return; } showVisitors(); };
 
 function showLogin(){
   document.getElementById("adminModal").classList.add("open");
-  document.getElementById("adminArea").style.display = "none";
+  document.getElementById("adminPanel").style.display = "none";
 }
 
-window.showVisitors = async ()=>{
-  if(!isAdmin){ showLogin(); return; }
-  const area = document.getElementById("adminArea");
-  area.innerHTML = `<div class="card"><p>Loading visitors...</p></div>`;
-  try{
-    const snap = await getDocs(collection(db,"visitors"));
-    if(snap.empty){ area.innerHTML = `<div class="card"><p>No visitors yet.</p></div>`; return; }
-    let rows = "";
+if(isAdmin){
+  document.getElementById("adminPanel").style.display = "block";
+  loadAdminData();
+} else {
+  showLogin();
+}
+
+/* ---------- Load data ---------- */
+async function loadAdminData(){
+  const content = document.getElementById("adminContent");
+  content.innerHTML = `<div class="empty">Loading...</div>`;
+
+  // Realtime listen
+  onSnapshot(collection(db,"visitors"), async snap=>{
+    allVisitors = [];
     snap.forEach(d=>{
-      const v = d.data();
-      const last = v.lastSeen?.toDate ? v.lastSeen.toDate().toLocaleString() : "—";
-      rows += `<tr>
-        <td>${d.id}</td>
-        <td>${v.ua ? v.ua.slice(0,40)+"..." : "—"}</td>
-        <td>${last}</td>
-        <td><button class="btn ghost sm" onclick="window.viewVisitor('${d.id}')">View</button>
-            <button class="btn primary sm" onclick="window.openAdminChat('${d.id}')">Chat</button></td>
-      </tr>`;
+      allVisitors.push({ id:d.id, ...d.data() });
     });
-    area.innerHTML = `<div class="card"><h3>👥 Visitors</h3>
-      <table class="admin-table"><thead><tr><th>Visitor ID</th><th>Device</th><th>Last Seen</th><th>Actions</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`;
-  }catch(e){ area.innerHTML = `<div class="card"><p>Error: ${e.message}</p></div>`; }
-};
 
-window.viewVisitor = async (vid)=>{
-  if(!isAdmin){ showLogin(); return; }
-  const area = document.getElementById("adminArea");
-  area.innerHTML = `<div class="card"><p>Loading activity...</p></div>`;
-  try{
-    const actSnap = await getDocs(collection(db,"visitors",vid,"activity"));
-    const mockSnap = await getDocs(collection(db,"visitors",vid,"mockResults"));
-    let acts = "", mocks = "";
-    actSnap.forEach(d=>{
-      const a = d.data();
-      const t = a.ts?.toDate ? a.ts.toDate().toLocaleString() : "";
-      acts += `<tr><td>${a.type}</td><td><code>${JSON.stringify(a.data||{})}</code></td><td>${t}</td></tr>`;
-    });
-    mockSnap.forEach(d=>{
-      const m = d.data();
-      mocks += `<tr><td>${m.score}%</td><td>${m.correct}/${m.total}</td></tr>`;
-    });
-    area.innerHTML = `
-      <div class="card" style="margin-bottom:14px">
-        <h3>📊 Visitor: ${vid}</h3>
-        <h4 style="margin-top:12px;color:var(--accent2)">Activity Trace</h4>
-        <table class="admin-table"><thead><tr><th>Type</th><th>Data</th><th>Time</th></tr></thead><tbody>${acts||"<tr><td colspan=3>No activity</td></tr>"}</tbody></table>
-        <h4 style="margin-top:16px;color:var(--accent2)">Mock Results</h4>
-        <table class="admin-table"><thead><tr><th>Score</th><th>Correct</th></tr></thead><tbody>${mocks||"<tr><td colspan=2>No tests</td></tr>"}</tbody></table>
-      </div>`;
-  }catch(e){ area.innerHTML = `<div class="card"><p>Error: ${e.message}</p></div>`; }
-};
+    // Load activity per visitor
+    allActivity = {};
+    for(const v of allVisitors){
+      try{
+        const actSnap = await getDocs(collection(db,"visitors",v.id,"activity"));
+        const list = [];
+        actSnap.forEach(a=>list.push({id:a.id, ...a.data()}));
+        allActivity[v.id] = list;
+      }catch(e){ allActivity[v.id] = []; }
+    }
 
-window.openAdminChat = async (vid)=>{
-  if(!isAdmin){ showLogin(); return; }
-  const area = document.getElementById("adminArea");
-  area.innerHTML = `<div class="card"><h3>💬 Chat with ${vid}</h3>
-    <div id="adminChatBox" class="chat-box" style="margin-top:12px"></div>
-    <div class="chat-input">
-      <input id="adminChatInput" placeholder="Reply as Admin..."/>
-      <button class="btn primary" id="adminSendBtn">Send</button>
-    </div></div>`;
+    updateStats();
+    renderTab(currentTab);
+  });
+}
+
+/* ---------- Stats ---------- */
+function updateStats(){
+  const totalVisitors = allVisitors.length;
+  let takers = 0, tests = 0, visits = 0;
+  allVisitors.forEach(v=>{
+    const acts = allActivity[v.id] || [];
+    const testLogs = acts.filter(a=>a.type==="submit_mock");
+    if(testLogs.length > 0) takers++;
+    tests += testLogs.length;
+    visits += acts.filter(a=>a.type==="visit" || a.type==="view").length;
+  });
+  document.getElementById("sVisitors").textContent = totalVisitors;
+  document.getElementById("sTakers").textContent = takers;
+  document.getElementById("sTests").textContent = tests;
+  document.getElementById("sVisits").textContent = visits;
+}
+
+/* ---------- Tabs ---------- */
+let currentTab = "all";
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    currentTab = t.dataset.tab;
+    renderTab(currentTab);
+  };
+});
+
+function renderTab(tab){
+  if(tab==="all") renderVisitors(allVisitors);
+  else if(tab==="takers") renderVisitors(allVisitors.filter(v=>{
+    const acts = allActivity[v.id] || [];
+    return acts.some(a=>a.type==="submit_mock");
+  }));
+  else renderVisitLog();
+}
+
+/* ---------- Visitor card ---------- */
+function deviceShort(ua){
+  if(!ua) return "Unknown";
+  if(/Android/i.test(ua)) return "Android";
+  if(/iPhone|iPad/i.test(ua)) return "iOS";
+  if(/Windows/i.test(ua)) return "Windows";
+  if(/Mac/i.test(ua)) return "Mac";
+  return "Device";
+}
+
+function renderVisitors(list){
+  const content = document.getElementById("adminContent");
+  if(list.length===0){ content.innerHTML = `<div class="empty">No visitors yet</div>`; return; }
+
+  content.innerHTML = list.map(v=>{
+    const name = v.name || v.id.slice(0,1).toUpperCase();
+    const avatar = name.slice(0,1).toUpperCase();
+    const ua = v.ua || "";
+    const device = deviceShort(ua);
+    const browser = (ua.match(/(Chrome|Firefox|Safari|Edge)[\/ ]?([\d]+)?/i)||[""])[0];
+    const os = (ua.match(/(Android|Windows|iOS|Mac OS X)[\/ ]?([\d.]+)?/i)||[""])[0];
+    const last = v.lastSeen?.toDate ? v.lastSeen.toDate().toLocaleString() : "—";
+    const acts = allActivity[v.id] || [];
+    const testCount = acts.filter(a=>a.type==="submit_mock").length;
+    const visitCount = acts.filter(a=>a.type==="visit" || a.type==="view").length;
+
+    let scoreText = "No tests";
+    if(testCount > 0){
+      const scores = acts.filter(a=>a.type==="submit_mock").map(a=>a.data?.score || 0);
+      const avg = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+      scoreText = `<b>${avg}%</b>`;
+    }
+
+    return `
+      <div class="visitor-card">
+        <div class="avatar">${avatar}</div>
+        <div class="vinfo">
+          <div class="vname">${name}</div>
+          <div class="vdevice">📱 ${device} · ${browser} · ${os}</div>
+          <div class="vlast">Last: ${last}</div>
+          <div class="vstats">${testCount > 0 ? `${testCount} tests · ${scoreText}` : 'No tests'} · ${visitCount} visits</div>
+        </div>
+        <button class="vchat" onclick="openChat('${v.id}','${name}')">💬 Chat</button>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ---------- Visit Log ---------- */
+function renderVisitLog(){
+  const content = document.getElementById("adminContent");
+  const rows = [];
+  allVisitors.forEach(v=>{
+    const acts = allActivity[v.id] || [];
+    acts.filter(a=>a.type==="visit" || a.type==="view").forEach(a=>{
+      rows.push({
+        id: v.id,
+        name: v.name || v.id.slice(0,6),
+        page: a.data?.page || a.data?.view || "—",
+        ts: a.ts?.toDate ? a.ts.toDate().toLocaleString() : "—"
+      });
+    });
+  });
+  rows.sort((a,b)=> new Date(b.ts) - new Date(a.ts));
+  if(rows.length===0){ content.innerHTML = `<div class="empty">No visits yet</div>`; return; }
+  content.innerHTML = rows.slice(0,50).map(r=>`
+    <div class="visitor-card">
+      <div class="avatar">${(r.name||"?").slice(0,1).toUpperCase()}</div>
+      <div class="vinfo">
+        <div class="vname">${r.name}</div>
+        <div class="vlast">Page: <b>${r.page}</b> · ${r.ts}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ---------- Chat modal ---------- */
+window.openChat = async (vid, name)=>{
+  const modal = document.createElement("div");
+  modal.className = "modal open";
+  modal.id = "chatModal";
+  modal.innerHTML = `
+    <div class="box" style="width:min(520px,95vw)">
+      <h3>💬 Chat with ${name}</h3>
+      <div id="chatMsgs" class="chat-box" style="margin-top:12px"></div>
+      <div class="chat-input">
+        <input id="chatReply" placeholder="Reply as Admin..."/>
+        <button class="btn primary" id="chatSend">Send</button>
+      </div>
+      <button class="btn ghost" style="margin-top:10px;width:100%" onclick="closeChat()">Close</button>
+    </div>`;
+  document.body.appendChild(modal);
+
+  // Realtime messages
   const q = query(collection(db,"chats",vid,"messages"), orderBy("ts","asc"));
-  onSnapshot(q, snap=>{
-    const box = document.getElementById("adminChatBox");
+  const unsub = onSnapshot(q, snap=>{
+    const box = document.getElementById("chatMsgs");
     if(!box) return;
     box.innerHTML = "";
     snap.forEach(d=>{
       const m = {id:d.id, ...d.data()};
       const mine = m.from === "admin";
-      const div = document.createElement("div");
-      div.className = "msg " + (mine?"user":"admin");
       const time = m.ts?.toDate ? m.ts.toDate().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
-      const safeText = (m.text||"").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-      div.innerHTML = `<div>${safeText}</div><div class="meta"><span>${time}</span></div>`;
-      box.appendChild(div);
+      const safe = (m.text||"").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      box.insertAdjacentHTML("beforeend",
+        `<div class="msg ${mine?'user':'admin'}"><div>${safe}</div><div class="meta"><span>${time}</span></div></div>`);
     });
     box.scrollTop = box.scrollHeight;
   });
-  const sendBtn = document.getElementById("adminSendBtn");
-  const input = document.getElementById("adminChatInput");
-  sendBtn.onclick = async ()=>{
+
+  const input = document.getElementById("chatReply");
+  const sendBtn = document.getElementById("chatSend");
+  const send = async ()=>{
     const text = input.value.trim();
     if(!text) return;
     input.value = "";
@@ -162,22 +312,30 @@ window.openAdminChat = async (vid)=>{
       text, from:"admin", ts: serverTimestamp(), seen:true
     });
   };
-  input.addEventListener("keydown", e=>{ if(e.key === "Enter") sendBtn.click(); });
+  sendBtn.onclick = send;
+  input.addEventListener("keydown", e=>{ if(e.key==="Enter") send(); });
+
+  window._chatUnsub = unsub;
 };
 
-window.showAdminChat = ()=>{
-  if(!isAdmin){ showLogin(); return; }
-  document.getElementById("adminArea").innerHTML = `<div class="card"><p>Select a visitor from Visitors tab and click "Chat".</p></div>`;
+window.closeChat = ()=>{
+  if(window._chatUnsub) window._chatUnsub();
+  const m = document.getElementById("chatModal");
+  if(m) m.remove();
 };
 
-if(isAdmin){
-  document.getElementById("adminArea").style.display = "block";
-  loadAdminData();
-} else {
-  showLogin();
-}
-
-logActivity("visit", { page: "admin" });
+/* ---------- Send mock test to all ---------- */
+window.sendMockTestToAll = async ()=>{
+  if(!confirm("Send mock test notification to all visitors?")) return;
+  try{
+    await addDoc(collection(db,"announcements"),{
+      type:"mock_test",
+      message:"New Daily Mock Test available! Open Mock Test page now.",
+      ts: serverTimestamp()
+    });
+    alert("✅ Mock test announcement sent to all!");
+  }catch(e){ alert("Error: " + e.message); }
+};
 </script>
 </body>
 </html>
