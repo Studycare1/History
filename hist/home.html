@@ -450,15 +450,11 @@ window.onerror = function(msg, url, line, col) {
     const chapters = [];
     questions.forEach(q => { if (!chapters.includes(q.chapter)) chapters.push(q.chapter); });
 
-    const partA = chapters.filter(ch => !normalize(ch).startsWith('भाग b'));
-    const partB = chapters.filter(ch => normalize(ch).startsWith('भाग b'));
-
     document.getElementById('totalQ').textContent = 'प्रश्न: ' + questions.length;
     document.getElementById('totalCh').textContent = 'अध्याय: ' + chapters.length;
 
     homeScreen.innerHTML = '';
-    if (partA.length > 0) homeScreen.appendChild(makePart('📗 भाग A — इतिहास के मूलभूत सिद्धांत', partA, false));
-    if (partB.length > 0) homeScreen.appendChild(makePart('📘 भाग B — भारत का इतिहास', partB, true));
+    homeScreen.appendChild(makePart('📚 अध्याय चुनें (Select Chapter)', chapters, false));
 
     renderUserBadge();
   }
