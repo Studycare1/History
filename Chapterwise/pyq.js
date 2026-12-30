@@ -265,7 +265,6 @@ resetBtn.addEventListener("click", resetQuiz);
 
 buildChapterButtons();
 
-  ,
   {
     chapter: "4. विचारक, विश्वास और इमारतें : सांस्कृतिक विकास",
     questions: [
@@ -760,3 +759,142 @@ buildChapterButtons();
   }
 ];
 
+
+// ============================================
+// LOGIC
+// ============================================
+
+let currentChapter = 0;
+let submitted = false;
+
+const chapterBar = document.getElementById("chapterBar");
+const quizDiv = document.getElementById("quiz");
+const submitBtn = document.getElementById("submitBtn");
+const scoreBox = document.getElementById("scoreBox");
+const resetBtn = document.getElementById("resetBtn");
+
+function buildChapterButtons() {
+  chapterBar.innerHTML = "";
+  pyqData.forEach((ch, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "chapter-btn" + (idx === currentChapter ? " active" : "");
+    btn.textContent = ch.chapter;
+    btn.onclick = () => {
+      currentChapter = idx;
+      submitted = false;
+      buildChapterButtons();
+      renderQuiz();
+      scoreBox.className = "score-box";
+      scoreBox.textContent = "";
+      submitBtn.disabled = false;
+      resetBtn.classList.add("hidden");
+    };
+    chapterBar.appendChild(btn);
+  });
+}
+
+function renderQuiz() {
+  submitted = false;
+  const ch = pyqData[currentChapter];
+  quizDiv.innerHTML = "";
+
+  ch.questions.forEach((q, qi) => {
+    const card = document.createElement("div");
+    card.className = "question-card";
+
+    const qText = document.createElement("div");
+    qText.className = "q-text";
+    qText.textContent = `${qi + 1}. ${q.q}`;
+    card.appendChild(qText);
+
+    if (q.img && q.img.trim() !== "") {
+      const img = document.createElement("img");
+      img.className = "q-image";
+      img.src = q.img;
+      img.alt = "Question image";
+      card.appendChild(img);
+    }
+
+    const opts = document.createElement("div");
+    opts.className = "options";
+
+    q.options.forEach((opt, oi) => {
+      const label = document.createElement("label");
+      label.className = "option";
+      label.dataset.q = qi;
+      label.dataset.o = oi;
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "q_" + qi;
+      input.value = oi;
+
+      const span = document.createElement("span");
+      span.textContent = opt;
+
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+
+    card.appendChild(opts);
+    quizDiv.appendChild(card);
+  });
+
+  submitBtn.disabled = false;
+  scoreBox.className = "score-box";
+  resetBtn.classList.add("hidden");
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+
+  const ch = pyqData[currentChapter];
+  let score = 0;
+  let total = ch.questions.length;
+
+  ch.questions.forEach((q, qi) => {
+    const selected = document.querySelector(`input[name="q_${qi}"]:checked`);
+    const labels = document.querySelectorAll(`.option[data-q="${qi}"]`);
+
+    labels.forEach((lab) => {
+      lab.classList.add("disabled");
+      const oi = parseInt(lab.dataset.o);
+      if (oi === q.answer) lab.classList.add("correct");
+    });
+
+    if (selected) {
+      const val = parseInt(selected.value);
+      if (val === q.answer) {
+        score++;
+      } else {
+        const wrongLab = document.querySelector(`.option[data-q="${qi}"][data-o="${val}"]`);
+        if (wrongLab) wrongLab.classList.add("wrong");
+      }
+    }
+  });
+
+  const percent = (score / total) * 100;
+  scoreBox.classList.add("show");
+  if (percent >= 50) {
+    scoreBox.className = "score-box show score-green";
+    scoreBox.textContent = `🎉 Sahi! Score: ${score}/${total} (${percent.toFixed(0)}%)`;
+  } else {
+    scoreBox.className = "score-box show score-red";
+    scoreBox.textContent = `❌ Galat! Score: ${score}/${total} (${percent.toFixed(0)}%) - Thoda aur padhai karo!`;
+  }
+
+  submitBtn.disabled = true;
+  resetBtn.classList.remove("hidden");
+}
+
+function resetQuiz() {
+  renderQuiz();
+}
+
+submitBtn.addEventListener("click", submitQuiz);
+resetBtn.addEventListener("click", resetQuiz);
+
+buildChapterButtons();
+renderQuiz();
