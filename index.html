@@ -680,12 +680,6 @@ window.onerror = function(msg, url, line, col) {
   tabTests.onclick = () => { currentTab = 'tests'; window.currentTab = currentTab; tabTests.classList.add('active'); tabUsers.classList.remove('active'); tabVisitors.classList.remove('active'); (window.renderHistory || renderHistory)(); };
   tabVisitors.onclick = async () => { currentTab = 'visitors'; window.currentTab = currentTab; tabVisitors.classList.add('active'); tabUsers.classList.remove('active'); tabTests.classList.remove('active'); await (window.renderHistory || renderHistory)(); };
 
-  async function renderHistory() {
-    const list = loadHistory();
-    if (currentTab === 'users') renderUsers(list);
-    else if (currentTab === 'tests') renderTests(list);
-    else await renderVisitors(list);
-  }
 
   function deviceLine(d) {
     if (!d) return '';
@@ -761,54 +755,6 @@ window.onerror = function(msg, url, line, col) {
     historyContent.innerHTML = html;
   }
 
-  async function renderVisitors(list) {
-    const historyContent = document.getElementById('historyContent');
-    historyContent.innerHTML = '<p style="text-align:center;color:#666">लोड हो रहा है...</p>';
-    try {
-      if (!window.fbDb2 || !window.fbFirestore) {
-        historyContent.innerHTML = '<p style="text-align:center;color:red">Firebase init nahi hua.</p>';
-        return;
-      }
-      const { collection, getDocs, query, where } = window.fbFirestore;
-      const q = query(collection(window.fbDb2, 'visits'), where('site', '==', window.fbSite));
-      const snap = await getDocs(q);
-      const arr = [];
-      snap.forEach(doc => { arr.push({ id: doc.id, ...doc.data() }); });
-      arr.sort((a, b) => {
-        const ta = a.created_at?.toMillis?.() || 0;
-        const tb = b.created_at?.toMillis?.() || 0;
-        return tb - ta;
-      });
-      const visitors = {};
-      arr.forEach(h => {
-        const key = h.visitor_id || 'unknown';
-        if (!visitors[key]) visitors[key] = { info: h, visits: 0 };
-        visitors[key].visits++;
-      });
-      const keys = Object.keys(visitors);
-      if (keys.length === 0) {
-        historyContent.innerHTML = '<p style="text-align:center;color:#666">अभी कोई visitor नहीं।</p>';
-        return;
-      }
-      let html = '<div class="history-summary">👣 Total Visitors: ' + keys.length + '</div>';
-      keys.forEach(key => {
-        const v = visitors[key];
-        const d = v.info.device || {};
-        const timeStr = v.info.created_at?.toDate ? new Date(v.info.created_at.toDate()).toLocaleString('hi-IN') : '-';
-        html += '<div class="history-item">' +
-          '📱 <b>' + escapeHtml(d.model || '-') + '</b><br>' +
-          '🌐 Page: ' + escapeHtml(v.info.page || '-') + '<br>' +
-          '👤 Name: ' + escapeHtml(v.info.user_name || 'Anonymous') + '<br>' +
-          '🕒 ' + escapeHtml(timeStr) + '<br>' +
-          '<span style="color:#888;font-size:12px">Visits: ' + v.visits + '</span>' +
-          '</div>';
-      });
-      historyContent.innerHTML = html;
-    } catch (e) {
-      console.error('renderVisitors error:', e);
-      historyContent.innerHTML = '<p style="color:red">Error: ' + escapeHtml(e.message) + '</p>';
-    }
-  }
 
   function showUserDetail(name) {
     const list = loadHistory();
@@ -1217,23 +1163,311 @@ window.renderHistory = function() {
 
 
 <script>
+window.isAdminMode = false;
+
+function fmtTime(ts) {
+  if (!ts) return '-';
+  try {
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleString('hi-IN');
+  } catch(e) { return '-'; }
+}
+
+function esc(s){ if(s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+window.showVisitorDetail = async function(vid) {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">डिटेल्स लोड हो रही हैं...</p>';
+  try {
+    const allV = window.isAdminMode ? await window.SC.getAllVisitors() : await window.SC.getVisitors();
+    const allT = window.isAdminMode ? await window.SC.getAllTests() : await window.SC.getTests();
+    const visits = allV.filter(v => v.visitor_id === vid);
+    const tests = allT.filter(t => t.visitor_id === vid);
+    const v = visits[0] || {};
+    const info = v.device_info || {};
+
+    let html = `<div class="history-summary">👤 ${esc(v.user_name||'Anonymous')} की पूरी Details</div>
+      <div class="history-item">
+        <b>📱 Model:</b> ${esc(v.model||info.model||'-')}<br>
+        <b>💻 OS:</b> ${esc(v.os||info.os||'-')}<br>
+        <b>🌐 Browser:</b> ${esc(v.browser||info.browser||'-')}<br>
+        <b>🖥 Screen:</b> ${esc(info.screen||'-')}<br>
+        <b>🗣 Lang:</b> ${esc(info.lang||'-')} | <b>⏰ TZ:</b> ${esc(info.tz||'-')}<br>
+        <b>🌐 Site:</b> ${esc(v.site||'-')}<br>
+        <b>🔑 ID:</b> ${esc(vid)}<br>
+        <b>👣 Total Visits:</b> ${visits.length}<br>
+        <b>🕒 पहली Visit:</b> ${fmtTime(visits[visits.length-1]?.created_at)}<br>
+        <b>🕒 आख़िरी Visit:</b> ${fmtTime(visits[0]?.created_at)}
+      </div>
+      <div style="margin-top:15px"><b>📝 Tests Attempted:</b> ${tests.length}</div>`;
+
+    tests.forEach((t, i) => {
+      html += `<div class="history-item" style="background:#f9f9f9;border-left:4px solid #6a1b9a;padding:10px;margin-bottom:8px">
+        <b>${i+1}. ${esc(t.chapter||'Unknown')}</b><br>
+        🌐 Site: ${esc(t.site||'-')} | 🕒 ${fmtTime(t.created_at)}<br>
+        स्कोर: <b>${t.score}/${t.total}</b> (${t.pct}%)<br>
+        सही: ${t.score||0} | गलत: ${t.wrong||0} | छोड़े: ${t.unattempted||0}<br>
+        ⏱ समय: ${esc(t.timeTaken||'-')} | 🖱 Total Clicks: ${t.totalClicks||0}<br>
+        📱 ${esc(t.model||'-')} | 💻 ${esc(t.os||'-')} | 🌐 ${esc(t.browser||'-')}
+        ${t.clickHistory && t.clickHistory.length ? '<details><summary>🖱 Clicktrace ('+t.clickHistory.length+')</summary>'+t.clickHistory.map((c,ci)=>`<div style="font-size:12px">${ci+1}. ${esc(JSON.stringify(c))}</div>`).join('')+'</details>' : ''}
+        ${t.answers && Object.keys(t.answers).length ? '<details><summary>📝 Answers</summary>'+Object.entries(t.answers).map(([k,val])=>`<div style="font-size:12px">Q${k}: ${esc(JSON.stringify(val))}</div>`).join('')+'</details>' : ''}
+        ${t.doubts && t.doubts.length ? '<details><summary>❓ Doubts ('+t.doubts.length+')</summary>'+t.doubts.map((d,di)=>`<div style="font-size:12px">${di+1}. ${esc(JSON.stringify(d))}</div>`).join('')+'</details>' : ''}
+      </div>`;
+    });
+    html += `<button onclick="window.renderHistory()" style="margin-top:15px;padding:10px 20px;background:#6a1b9a;color:#fff;border:none;border-radius:8px;cursor:pointer;width:100%">⬅️ Back</button>`;
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>';
+  }
+};
+
+window.renderVisitors = async function() {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">लोड हो रहा है...</p>';
+  try {
+    const arr = window.isAdminMode ? await window.SC.getAllVisitors() : await window.SC.getVisitors();
+    if (!arr.length) { box.innerHTML = '<p style="text-align:center;color:#666">अभी कोई visitor नहीं।</p>'; return; }
+    const map = {};
+    arr.forEach(v => { const id=v.visitor_id||'unknown'; if(!map[id]) map[id]={info:v,visits:0}; map[id].visits++; });
+    const title = window.isAdminMode ? '👣 Total Visitors (All Sites): ' : '👣 Total Visitors: ';
+    let html = `<div class="history-summary">${title}${Object.keys(map).length}</div>`;
+    Object.entries(map).forEach(([id,v]) => {
+      const info = v.info.device_info||{};
+      html += `<div class="history-item" onclick="showVisitorDetail('${id}')" style="cursor:pointer;border:1px solid #ddd">
+        <b>📱 ${esc(v.info.model||info.model||'Unknown')}</b><br>
+        <b>👤 ${esc(v.info.user_name||'Anonymous')}</b><br>
+        <span style="color:#888;font-size:12px">${window.isAdminMode?'🌐 '+esc(v.info.site||'-')+' • ':''}${esc(v.info.os||'')} • ${esc(v.info.browser||'')}</span><br>
+        <span style="color:#888;font-size:12px">Visits: ${v.visits} | 🕒 ${fmtTime(v.info.created_at)}</span>
+        <span style="float:right;color:#6a1b9a">View Details ➔</span>
+      </div>`;
+    });
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>'; }
+};
+
+window.renderTests = async function() {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">लोड हो रहा है...</p>';
+  try {
+    const tests = window.isAdminMode ? await window.SC.getAllTests() : await window.SC.getTests();
+    if (!tests.length) { box.innerHTML = '<p style="text-align:center;color:#666">अभी कोई test नहीं।</p>'; return; }
+    const title = window.isAdminMode ? '📝 Total Tests (All Sites): ' : '📝 Total Tests: ';
+    let html = `<div class="history-summary">${title}${tests.length}</div>`;
+    tests.forEach((t,i) => {
+      const info = t.device_info||{};
+      html += `<div class="history-item">
+        <b>${i+1}. 👤 ${esc(t.name||'Anonymous')}</b> — ${esc(t.chapter||'-')}<br>
+        ${window.isAdminMode?'🌐 '+esc(t.site||'-')+' • ':''}स्कोर: <b>${t.score}/${t.total}</b> (${t.pct}%)<br>
+        📱 ${esc(t.model||info.model||'-')} | 💻 ${esc(t.os||info.os||'-')}<br>
+        <span style="color:#888;font-size:12px">🕒 ${fmtTime(t.created_at)}</span>
+      </div>`;
+    });
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>'; }
+};
+
+window.renderUsers = async function() {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">लोड हो रहा है...</p>';
+  try {
+    const users = window.isAdminMode ? await window.SC.getAllUsers() : await window.SC.getUsers();
+    if (!users.length) { box.innerHTML = '<p style="text-align:center;color:#666">अभी कोई user नहीं।</p>'; return; }
+    const title = window.isAdminMode ? '👥 Total Users (All Sites): ' : '👥 Total Users: ';
+    let html = `<div class="history-summary">${title}${users.length}</div>`;
+    users.forEach(u => {
+      const info = u.device_info||{};
+      html += `<div class="history-item" onclick="showVisitorDetail('${u.visitor_id}')" style="cursor:pointer;border:1px solid #ddd">
+        <b>👤 ${esc(u.name||'Anonymous')}</b><br>
+        <span style="color:#888;font-size:12px">${window.isAdminMode?'🌐 '+esc(u.site||'-')+' • ':''}📱 ${esc(u.model||info.model||'-')} • 🕒 ${fmtTime(u.updated_at)}</span>
+        <span style="float:right;color:#6a1b9a">View ➔</span>
+      </div>`;
+    });
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>'; }
+};
+
+window.renderHistory = function() {
+  if (window.currentTab === 'users') renderUsers();
+  else if (window.currentTab === 'tests') renderTests();
+  else renderVisitors();
+};
+
+// 4 clicks on StudyCare + @1234 password -> Admin mode
+window.addEventListener('DOMContentLoaded', () => {
+  const brand = document.querySelector('.brand-logo, #brandLogo, .logo');
+  if (brand) {
+    let clicks = 0, timer = null;
+    brand.addEventListener('click', () => {
+      clicks++;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(()=>clicks=0, 800);
+      if (clicks >= 4) {
+        const pass = prompt('Admin Password:');
+        if (pass === '@1234') { window.isAdminMode = true; console.log('[Admin ON]'); renderHistory(); }
+        clicks = 0;
+      }
+    });
+  }
+  if (window.SC) window.SC.logVisit();
+});
+</script>
+
+
+<script>
 // === SC_QUEUE_PUSH Helper ===
 window.__SC_QUEUE = window.__SC_QUEUE || [];
 window.SC_QUEUE_PUSH = function(type, data) {
-  if (window.SC && window.SC[type]) {
-    window.SC[type](data);
-  } else {
-    window.__SC_QUEUE.push({ type, data });
-    console.log('[SC Queue] Queued:', type);
-  }
+  if (window.SC && window.SC[type]) window.SC[type](data);
+  else window.__SC_QUEUE.push({ type, data });
 };
 window.addEventListener('SC_READY', () => {
   while (window.__SC_QUEUE.length) {
     const item = window.__SC_QUEUE.shift();
-    if (window.SC && window.SC[item.type]) {
-      window.SC[item.type](item.data);
-    }
+    if (window.SC && window.SC[item.type]) window.SC[item.type](item.data);
   }
+});
+
+// === ADMIN COMBINED UI ===
+window.isAdminMode = false;
+window.currentTab = window.currentTab || 'users';
+
+function fmtTime(ts) {
+  if (!ts) return '-';
+  try { const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleString('hi-IN'); } catch(e) { return '-'; }
+}
+function esc(s){ if(s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+window.showVisitorDetail = async function(vid) {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">डिटेल्स लोड हो रही हैं...</p>';
+  try {
+    const allV = window.isAdminMode ? await window.SC.getAllVisitors() : await window.SC.getVisitors();
+    const allT = window.isAdminMode ? await window.SC.getAllTests() : await window.SC.getTests();
+    const visits = allV.filter(v => v.visitor_id === vid);
+    const tests = allT.filter(t => t.visitor_id === vid);
+    const v = visits[0] || {};
+    const info = v.device_info || {};
+    let html = `<div class="history-summary">👤 ${esc(v.user_name||'Anonymous')} की पूरी Details</div>
+      <div class="history-item">
+        <b>📱 Model:</b> ${esc(v.model||info.model||'-')}<br>
+        <b>💻 OS:</b> ${esc(v.os||info.os||'-')}<br>
+        <b>🌐 Browser:</b> ${esc(v.browser||info.browser||'-')}<br>
+        <b>🖥 Screen:</b> ${esc(info.screen||'-')}<br>
+        <b>🗣 Lang:</b> ${esc(info.lang||'-')} | <b>⏰ TZ:</b> ${esc(info.tz||'-')}<br>
+        <b>🌐 Site:</b> ${esc(v.site||'-')}<br>
+        <b>🔑 ID:</b> ${esc(vid)}<br>
+        <b>👣 Total Visits:</b> ${visits.length}<br>
+        <b>🕒 पहली Visit:</b> ${fmtTime(visits[visits.length-1]?.created_at)}<br>
+        <b>🕒 आख़िरी Visit:</b> ${fmtTime(visits[0]?.created_at)}
+      </div>
+      <div style="margin-top:15px"><b>📝 Tests Attempted:</b> ${tests.length}</div>`;
+    tests.forEach((t, i) => {
+      html += `<div class="history-item" style="background:#f9f9f9;border-left:4px solid #6a1b9a;padding:10px;margin-bottom:8px">
+        <b>${i+1}. ${esc(t.chapter||'Unknown')}</b><br>
+        🌐 Site: ${esc(t.site||'-')} | 🕒 ${fmtTime(t.created_at)}<br>
+        स्कोर: <b>${t.score}/${t.total}</b> (${t.pct}%)<br>
+        सही: ${t.score||0} | गलत: ${t.wrong||0} | छोड़े: ${t.unattempted||0}<br>
+        ⏱ समय: ${esc(t.timeTaken||'-')} | 🖱 Clicks: ${t.totalClicks||0}<br>
+        📱 ${esc(t.model||'-')} | 💻 ${esc(t.os||'-')} | 🌐 ${esc(t.browser||'-')}
+        ${t.clickHistory && t.clickHistory.length ? '<details><summary>🖱 Clicktrace ('+t.clickHistory.length+')</summary>'+t.clickHistory.map((c,ci)=>`<div style="font-size:12px">${ci+1}. ${esc(JSON.stringify(c))}</div>`).join('')+'</details>' : ''}
+        ${t.answers && Object.keys(t.answers).length ? '<details><summary>📝 Answers</summary>'+Object.entries(t.answers).map(([k,val])=>`<div style="font-size:12px">Q${k}: ${esc(JSON.stringify(val))}</div>`).join('')+'</details>' : ''}
+        ${t.doubts && t.doubts.length ? '<details><summary>❓ Doubts ('+t.doubts.length+')</summary>'+t.doubts.map((d,di)=>`<div style="font-size:12px">${di+1}. ${esc(JSON.stringify(d))}</div>`).join('')+'</details>' : ''}
+      </div>`;
+    });
+    html += `<button onclick="window.renderHistory()" style="margin-top:15px;padding:10px 20px;background:#6a1b9a;color:#fff;border:none;border-radius:8px;cursor:pointer;width:100%">⬅️ Back</button>`;
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>'; }
+};
+
+window.renderVisitors = async function() {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">लोड हो रहा है...</p>';
+  try {
+    const arr = window.isAdminMode ? await window.SC.getAllVisitors() : await window.SC.getVisitors();
+    if (!arr.length) { box.innerHTML = '<p style="text-align:center;color:#666">अभी कोई visitor नहीं।</p>'; return; }
+    const map = {};
+    arr.forEach(v => { const id=v.visitor_id||'unknown'; if(!map[id]) map[id]={info:v,visits:0}; map[id].visits++; });
+    const title = window.isAdminMode ? '👣 Total Visitors (All Sites): ' : '👣 Total Visitors: ';
+    let html = `<div class="history-summary">${title}${Object.keys(map).length}</div>`;
+    Object.entries(map).forEach(([id,v]) => {
+      const info = v.info.device_info||{};
+      html += `<div class="history-item" onclick="showVisitorDetail('${id}')" style="cursor:pointer;border:1px solid #ddd">
+        <b>📱 ${esc(v.info.model||info.model||'Unknown')}</b><br>
+        <b>👤 ${esc(v.info.user_name||'Anonymous')}</b><br>
+        <span style="color:#888;font-size:12px">${window.isAdminMode?'🌐 '+esc(v.info.site||'-')+' • ':''}${esc(v.info.os||'')} • ${esc(v.info.browser||'')}</span><br>
+        <span style="color:#888;font-size:12px">Visits: ${v.visits} | 🕒 ${fmtTime(v.info.created_at)}</span>
+        <span style="float:right;color:#6a1b9a">View Details ➔</span>
+      </div>`;
+    });
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>'; }
+};
+
+window.renderTests = async function() {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">लोड हो रहा है...</p>';
+  try {
+    const tests = window.isAdminMode ? await window.SC.getAllTests() : await window.SC.getTests();
+    if (!tests.length) { box.innerHTML = '<p style="text-align:center;color:#666">अभी कोई test नहीं।</p>'; return; }
+    const title = window.isAdminMode ? '📝 Total Tests (All Sites): ' : '📝 Total Tests: ';
+    let html = `<div class="history-summary">${title}${tests.length}</div>`;
+    tests.forEach((t,i) => {
+      const info = t.device_info||{};
+      html += `<div class="history-item">
+        <b>${i+1}. 👤 ${esc(t.name||'Anonymous')}</b> — ${esc(t.chapter||'-')}<br>
+        ${window.isAdminMode?'🌐 '+esc(t.site||'-')+' • ':''}स्कोर: <b>${t.score}/${t.total}</b> (${t.pct}%)<br>
+        📱 ${esc(t.model||info.model||'-')} | 💻 ${esc(t.os||info.os||'-')}<br>
+        <span style="color:#888;font-size:12px">🕒 ${fmtTime(t.created_at)}</span>
+      </div>`;
+    });
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>'; }
+};
+
+window.renderUsers = async function() {
+  const box = document.getElementById('historyContent');
+  box.innerHTML = '<p style="text-align:center;color:#666">लोड हो रहा है...</p>';
+  try {
+    const users = window.isAdminMode ? await window.SC.getAllUsers() : await window.SC.getUsers();
+    if (!users.length) { box.innerHTML = '<p style="text-align:center;color:#666">अभी कोई user नहीं।</p>'; return; }
+    const title = window.isAdminMode ? '👥 Total Users (All Sites): ' : '👥 Total Users: ';
+    let html = `<div class="history-summary">${title}${users.length}</div>`;
+    users.forEach(u => {
+      const info = u.device_info||{};
+      html += `<div class="history-item" onclick="showVisitorDetail('${u.visitor_id}')" style="cursor:pointer;border:1px solid #ddd">
+        <b>👤 ${esc(u.name||'Anonymous')}</b><br>
+        <span style="color:#888;font-size:12px">${window.isAdminMode?'🌐 '+esc(u.site||'-')+' • ':''}📱 ${esc(u.model||info.model||'-')} • 🕒 ${fmtTime(u.updated_at)}</span>
+        <span style="float:right;color:#6a1b9a">View ➔</span>
+      </div>`;
+    });
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<p style="color:red">Error: '+esc(e.message)+'</p>'; }
+};
+
+window.renderHistory = function() {
+  const tab = window.currentTab || 'users';
+  if (tab === 'users') renderUsers();
+  else if (tab === 'tests') renderTests();
+  else renderVisitors();
+};
+
+// 4 clicks on StudyCare + @1234 -> Admin mode
+window.addEventListener('DOMContentLoaded', () => {
+  const brand = document.querySelector('.brand-logo, #brandLogo, .logo, h1');
+  if (brand) {
+    let clicks = 0, timer = null;
+    brand.addEventListener('click', () => {
+      clicks++;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(()=>clicks=0, 800);
+      if (clicks >= 4) {
+        const pass = prompt('Admin Password:');
+        if (pass === '@1234') { window.isAdminMode = true; console.log('[Admin ON]'); renderHistory(); }
+        clicks = 0;
+      }
+    });
+  }
+  if (window.SC) window.SC.logVisit();
 });
 </script>
 
